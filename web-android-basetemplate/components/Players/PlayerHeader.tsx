@@ -1,9 +1,7 @@
-import React from 'react';
 import { Text, View } from 'react-native';
 
-import Button from '@/components/ui/Button';
-import { usePlayers } from '@/hooks/useplayers';
 import { useTheme } from '@/theme/themeContext';
+import Button from '../ui/Button';
 
 type Props = {
   onEdit: (value: boolean) => void;
@@ -11,23 +9,48 @@ type Props = {
 
 export default function PlayerHeader({ onEdit }: Props) {
   const theme = useTheme();
-  const { players } = usePlayers();
 
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.lg || 20 }}>
-      <View>
-        <Text style={{ fontSize: 28, fontWeight: 'bold', color: theme.colors.textPrimary, fontFamily: theme.typography.fontFamily }}>
-          Players ({players.length})
+    <View
+      style={{
+        marginBottom: 24,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: 'rgba(15,23,42,0.06)',
+        padding: theme.spacing.md,
+        borderRadius: 18,
+      }}
+    >
+      <View style={{ flex: 1 }}>
+        <Text
+          style={{
+            fontWeight: 'bold',
+            color: theme.colors.textPrimary,
+            fontSize: theme.typography.sizes.h2,
+          }}
+        >
+          Players
         </Text>
 
-        <Text style={{ color: theme.colors.textSecondary, fontSize: 14, fontFamily: theme.typography.fontFamily, marginTop: 4 }}>
-          Final Whistle
+        <Text
+          style={{
+            color: theme.colors.textSecondary,
+            marginTop: 4,
+            fontSize: theme.typography.sizes.small,
+          }}
+        >
+          Manage players
         </Text>
       </View>
 
-      <View style={{ minWidth: 180 }}>
-        <Button title="+ Add Player" onPress={() => onEdit(true)} />
-      </View>
+      <Button
+        title="+ New Player"
+        variant="outline"
+        size="sm"
+        onPress={() => onEdit(true)}
+      />
     </View>
   );
 }

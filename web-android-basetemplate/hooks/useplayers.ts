@@ -16,7 +16,9 @@ export const usePlayers = () => {
       const response =
         await playerService.getPlayers();
 
-      setPlayers(response.data || []);
+      console.log('PLAYERS RESPONSE:', response);
+
+        setPlayers(response || []);
 
     } catch (err) {
 

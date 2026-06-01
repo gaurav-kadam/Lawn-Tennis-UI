@@ -225,7 +225,7 @@ console.log('hey working');
                   color: theme.colors.primary,
                 }}
               >
-                WRESHTLING
+                WRESTLING
               </Text>
 
             </View>

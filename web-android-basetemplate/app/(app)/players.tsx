@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Platform,
-    ScrollView,
-    View,
-    useWindowDimensions,
+  ActivityIndicator,
+  Alert,
+  Platform,
+  ScrollView,
+  View,
+  useWindowDimensions,
 } from 'react-native';
 
 import CreatePlayerModal from '../../components/elements/AddPlayer';
@@ -146,7 +146,7 @@ export default function PlayersScreen() {
             bottom: 0,
             left: 0,
             right: 0,
-            backgroundColor: 'rgba(0,0,0,0.35)',
+            backgroundColor: 'transparent',
             justifyContent: 'center',
             zIndex: 1000,
           }}
