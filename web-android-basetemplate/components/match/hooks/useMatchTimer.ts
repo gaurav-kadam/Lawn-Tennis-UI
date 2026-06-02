@@ -1,13 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { SESSION_TIME } from '@/components/match/constants/matchConfig';
+import {
+  MATCH_SESSION_TIME,
+  MatchAgeCategory,
+} from '@/components/match/constants/matchConfig';
 
 type Props = {
   onTimeEnd: () => void;
+  ageCategory: MatchAgeCategory;
 };
 
-export function useMatchTimer({ onTimeEnd }: Props) {
-  const [secondsLeft, setSecondsLeft] = useState(SESSION_TIME);
+export function useMatchTimer({ onTimeEnd, ageCategory }: Props) {
+  const sessionTime = MATCH_SESSION_TIME[ageCategory];
+
+  const [secondsLeft, setSecondsLeft] = useState(sessionTime);
   const [running, setRunning] = useState(false);
 
   const timerText = useMemo(() => {
@@ -44,10 +50,10 @@ export function useMatchTimer({ onTimeEnd }: Props) {
   };
 
   const resetTimer = () => {
-    setSecondsLeft(SESSION_TIME);
+    setSecondsLeft(sessionTime);
     setRunning(false);
   };
-
+const totalTime = sessionTime;
   return {
     secondsLeft,
     timerText,
@@ -55,5 +61,6 @@ export function useMatchTimer({ onTimeEnd }: Props) {
     toggleTimer,
     stopTimer,
     resetTimer,
+    totalTime,
   };
 }

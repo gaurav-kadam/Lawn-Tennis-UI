@@ -43,7 +43,7 @@ export default function SessionEndModal({
         >
           <Text
             style={{
-              fontSize: theme.typography.h2,
+              fontSize: theme.typography.sizes.h2,
               fontWeight: '800',
               color: theme.colors.textPrimary,
               textAlign: 'center',
@@ -55,7 +55,7 @@ export default function SessionEndModal({
           <Text
             style={{
               marginTop: theme.spacing.md,
-              fontSize: theme.typography.h3,
+              fontSize: theme.typography.sizes.h3,
               color: theme.colors.textSecondary,
               textAlign: 'center',
             }}
