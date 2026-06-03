@@ -1,17 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Pressable, Text, TextStyle, View, ViewStyle } from 'react-native';
 
-import {
-  Pressable,
-  Text,
-  TextStyle,
-  View,
-  ViewStyle,
-} from 'react-native';
-
-import { Wrestler } from '@/components/match/types/match.types';
+import { MatchEvent, Wrestler } from '@/components/match';
 import Button from '@/components/ui/Button';
+import { useTheme } from '@/theme/themeContext';
 
-import { useTheme } from '../../../theme/themeContext';
+import MatchDetailsBottomSheet from '../details/MatchDetailsBottomSheet';
+import MatchStatsView from '../details/MatchStatsView';
+import PenaltyTrackerView from '../details/PenaltyTrackerView';
+import CircularTimer from '../timer/CircularTimer';
+import HeaderIconButton from './HeaderIconButton';
 
 type Props = {
   selectedWrestler: Wrestler | null;
@@ -19,9 +17,8 @@ type Props = {
 
   redScore: number;
   blueScore: number;
+  logs: MatchEvent[];
 
-  timer: string;
-  running: boolean;
   session: number;
 
   onToggleTimer: () => void;
@@ -30,6 +27,10 @@ type Props = {
   onResetMatch: () => void;
 
   undoDisabled: boolean;
+
+  timeLeft: number;
+  totalTime: number;
+  isRunning: boolean;
 };
 
 export default function MatchHeader({
@@ -37,17 +38,22 @@ export default function MatchHeader({
   onSelectWrestler,
   redScore,
   blueScore,
-  timer,
-  running,
+  logs,
   session,
   onToggleTimer,
   onEndMatch,
   onUndo,
   onResetMatch,
   undoDisabled,
+  timeLeft,
+  totalTime,
+  isRunning,
 }: Props) {
   const theme = useTheme();
   const styles = createStyles(theme);
+
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [penaltyOpen, setPenaltyOpen] = useState(false);
 
   const teamTextStyle: TextStyle = {
     fontSize: theme.typography.sizes.h1,
@@ -77,72 +83,105 @@ export default function MatchHeader({
   });
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        onPress={() => onSelectWrestler('RED')}
-        style={teamBoxStyle('RED', selectedWrestler === 'RED')}
-      >
-        <Text style={teamTextStyle}>RED</Text>
-      </Pressable>
+    <>
+      <View style={styles.container}>
+        <Pressable
+          onPress={() => onSelectWrestler('RED')}
+          style={teamBoxStyle('RED', selectedWrestler === 'RED')}
+        >
+          <Text style={teamTextStyle}>RED</Text>
+        </Pressable>
 
-      <View style={styles.centerSection}>
-        <View style={styles.scoreBox}>
-          <Text style={scoreTextStyle}>{redScore}</Text>
-        </View>
-
-        <View style={styles.controls}>
-          <Button
-            title={running ? 'Pause' : 'Start'}
-            size="sm"
-            variant="primary"
-            onPress={onToggleTimer}
-          />
-
-          <Button
-            title={session === 1 ? 'End Session' : 'End Match'}
-            size="sm"
-            variant="danger"
-            onPress={onEndMatch}
-          />
-
-          <View style={styles.timerBox}>
-            <Text style={styles.timerText}>
-              {timer}
-            </Text>
-
-            <Text style={styles.sessionText}>
-              Session {session}
-            </Text>
+        <View style={styles.centerSection}>
+          <View style={styles.scoreBox}>
+            <Text style={scoreTextStyle}>{redScore}</Text>
           </View>
 
-          <Button
-            title="Undo"
-            size="sm"
-            variant="outline"
-            disabled={undoDisabled}
-            onPress={onUndo}
-          />
+          <View style={styles.controls}>
+            <Button
+              title="End Session"
+              size="sm"
+              variant="outline"
+              disabled={session !== 1}
+              onPress={onEndMatch}
+            />
 
-          <Button
-            title="Reset"
-            size="sm"
-            variant="outline"
-            onPress={onResetMatch}
-          />
+            <Button
+              title="End Match"
+              size="sm"
+              variant="danger"
+              disabled={session !== 2}
+              onPress={onEndMatch}
+            />
+
+            <Text style={styles.sessionText}>Session {session}</Text>
+
+            <CircularTimer
+              timeLeft={timeLeft}
+              totalTime={totalTime}
+              isRunning={isRunning}
+              onToggle={onToggleTimer}
+            />
+
+            <Button
+              title="Undo"
+              size="sm"
+              variant="outline"
+              disabled={undoDisabled}
+              onPress={onUndo}
+            />
+
+            <Button
+              title="Reset"
+              size="sm"
+              variant="outline"
+              onPress={onResetMatch}
+            />
+
+            <HeaderIconButton
+              icon="bar-chart"
+              onPress={() => setStatsOpen(true)}
+            />
+
+            <HeaderIconButton
+              icon="shield-checkmark"
+              onPress={() => setPenaltyOpen(true)}
+            />
+          </View>
+
+          <View style={styles.scoreBox}>
+            <Text style={scoreTextStyle}>{blueScore}</Text>
+          </View>
         </View>
 
-        <View style={styles.scoreBox}>
-          <Text style={scoreTextStyle}>{blueScore}</Text>
-        </View>
+        <Pressable
+          onPress={() => onSelectWrestler('BLUE')}
+          style={teamBoxStyle('BLUE', selectedWrestler === 'BLUE')}
+        >
+          <Text style={teamTextStyle}>BLUE</Text>
+        </Pressable>
       </View>
 
-      <Pressable
-        onPress={() => onSelectWrestler('BLUE')}
-        style={teamBoxStyle('BLUE', selectedWrestler === 'BLUE')}
+      <MatchDetailsBottomSheet
+        visible={statsOpen}
+        title="Match Stats"
+        onClose={() => setStatsOpen(false)}
       >
-        <Text style={teamTextStyle}>BLUE</Text>
-      </Pressable>
-    </View>
+        <MatchStatsView
+          logs={logs}
+          redScore={redScore}
+          blueScore={blueScore}
+        />
+      </MatchDetailsBottomSheet>
+
+      <MatchDetailsBottomSheet
+        visible={penaltyOpen}
+        title="Penalty Tracker"
+        onClose={() => setPenaltyOpen(false)}
+      >
+        <PenaltyTrackerView logs={logs} />
+      </MatchDetailsBottomSheet>
+    </>
   );
 }
 
@@ -189,26 +228,10 @@ const createStyles = (theme: any) => ({
     paddingVertical: theme.spacing.sm,
   },
 
-  timerBox: {
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.md,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
-    justifyContent: 'center' as const,
-    alignItems: 'center' as const,
-  },
-
-  timerText: {
-    color: theme.colors.textPrimary,
-    fontWeight: '900' as const,
-    fontSize: theme.typography.sizes.h1,
-    fontFamily: theme.typography.fontFamily,
-  },
-
   sessionText: {
     color: theme.colors.textSecondary,
-    fontSize: theme.typography.sizes.small,
-    marginTop: theme.spacing.xs,
+    fontSize: theme.typography.small,
+    fontWeight: '700' as const,
     fontFamily: theme.typography.fontFamily,
   },
 });
