@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../../theme/themeContext';
 
 export default function Input({
@@ -9,6 +9,7 @@ export default function Input({
   placeholder,
   error,
   secureTextEntry = false,
+  type = 'text',
 }: any) {
   const theme = useTheme();
   const [isFocused, setIsFocused] = useState(false);
@@ -19,6 +20,11 @@ export default function Input({
     ? theme.colors.primary
     : theme.colors.border;
 
+    const webInputProps =
+  Platform.OS === 'web'
+    ? ({ type } as any)
+    : {};
+
   return (
     <View style={{ marginBottom: theme.spacing.md }}>
       
@@ -28,7 +34,7 @@ export default function Input({
           style={{
             marginBottom: 4,
             color: theme.colors.textPrimary,
-            fontSize: theme.typography.small,
+            fontSize: theme.typography.sizes.small,
           }}
         >
           {label}
@@ -37,22 +43,23 @@ export default function Input({
 
       {/* Input Box */}
       <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={theme.colors.textSecondary}
-        secureTextEntry={secureTextEntry}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        style={{
-          borderWidth: 1,
-          borderColor,
-          padding: theme.spacing.md,
-          borderRadius: theme.radius.md,
-          fontSize: theme.typography.body,
-          color: theme.colors.textPrimary,
-        }}
-      />
+  value={value}
+  onChangeText={onChangeText}
+  placeholder={placeholder}
+  placeholderTextColor={theme.colors.textSecondary}
+  secureTextEntry={secureTextEntry}
+  onFocus={() => setIsFocused(true)}
+  onBlur={() => setIsFocused(false)}
+  style={{
+    borderWidth: 1,
+    borderColor,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    fontSize: theme.typography.sizes.body,
+    color: theme.colors.textPrimary,
+  }}
+  {...webInputProps}
+/>
 
       {/* Error */}
       {error && (
@@ -60,7 +67,7 @@ export default function Input({
           style={{
             marginTop: 4,
             color: theme.colors.error,
-            fontSize: theme.typography.small,
+            fontSize: theme.typography.sizes.small,
           }}
         >
           {error}

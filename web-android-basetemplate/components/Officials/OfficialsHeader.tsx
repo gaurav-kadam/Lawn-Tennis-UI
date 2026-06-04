@@ -41,7 +41,7 @@ export default function OfficialsHeader({
 
             color: theme.colors.textPrimary,
 
-            fontSize: theme.typography.h2,
+            fontSize: theme.typography.sizes.h2,
           }}
         >
           Officials
@@ -54,7 +54,7 @@ export default function OfficialsHeader({
             marginTop: 4,
 
             fontSize:
-              theme.typography.small,
+              theme.typography.sizes.small,
           }}
         >
           Manage officials

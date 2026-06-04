@@ -5,7 +5,7 @@ import Button from '@/components/ui/Button';
 import { useTheme } from '@/theme/themeContext';
 
 import { ScoreSheetData } from './scoreSheet.types';
-
+import { exportScoreSheetExcel } from '@/utils/exportScoreSheetExcel';
 type Props = {
   visible: boolean;
   data: ScoreSheetData;
@@ -18,6 +18,10 @@ export default function ScoreSheetPreview({
   onClose,
 }: Props) {
   const theme = useTheme();
+
+  const handleExportExcel = async () => {
+  await exportScoreSheetExcel(data);
+};
 
   const Cell = ({
     children,
@@ -225,12 +229,29 @@ export default function ScoreSheetPreview({
             </Text>
           </ScrollView>
 
-          <Button
-            title="Close"
-            variant="danger"
-            style={{ marginTop: theme.spacing.md }}
-            onPress={onClose}
-          />
+          <View
+  style={{
+    flexDirection: 'row',
+    gap: theme.spacing.md,
+    marginTop: theme.spacing.md,
+  }}
+>
+  <View style={{ flex: 1 }}>
+    <Button
+      title="Export Excel"
+      variant="primary"
+      onPress={handleExportExcel}
+    />
+  </View>
+
+  <View style={{ flex: 1 }}>
+    <Button
+      title="Close"
+      variant="danger"
+      onPress={onClose}
+    />
+  </View>
+</View>
         </View>
       </View>
     </Modal>
