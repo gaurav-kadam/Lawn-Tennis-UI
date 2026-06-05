@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
-import { ScrollView, Text, View, useWindowDimensions, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
-import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button'; 
-import AddOfficialModal from '../../components/elements/AddOfficial';
-import { useOfficials } from '../../hooks/useofficials'; 
-import officialService from '../../services/official/official.service';
-import { useTheme } from '../../theme/themeContext'; 
-import OfficialsTable from '@/components/Officials/OfficialsTable';
 import OfficialsCardList from '@/components/Officials/OfficialsCardList';
 import OfficialsHeader from '@/components/Officials/OfficialsHeader';
+import OfficialsTable from '@/components/Officials/OfficialsTable';
+import React, { useState } from 'react';
+import { ActivityIndicator, Alert, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
+import AddOfficialModal from '../../components/elements/AddOfficial';
+import { useOfficials } from '../../hooks/useofficials';
+import officialService from '../../services/official/official.service';
+import { useTheme } from '../../theme/themeContext';
 
 export default function OfficialsScreen() {
   const theme = useTheme(); 

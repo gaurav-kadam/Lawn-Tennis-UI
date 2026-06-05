@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,14 +9,21 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import CreateMatchModal from '../../components/elements/CreateMatchModal';
-import { useTheme } from '../../theme/themeContext';
-import { useMatches } from '../../hooks/usematches';
-import matchService from '../../services/match/match.service';
+import { router } from 'expo-router';
 
-import MatchTable from '@/components/Matches listing/MatchTable';
+import CreateMatchModal from '../../components/elements/CreateMatchModal';
+
 import MatchCardList from '@/components/Matches listing/MatchCardList';
 import MatchesHeader from '@/components/Matches listing/MatchesHeader';
+import MatchTable from '@/components/Matches listing/MatchTable';
+
+import { useOfficials } from '@/hooks/useofficials';
+import { useMatches } from '../../hooks/usematches';
+import { usePlayers } from '../../hooks/useplayers';
+
+import matchService from '../../services/match/match.service';
+import tournamentService from '../../services/tournament/tournamment.service';
+import { useTheme } from '../../theme/themeContext';
 
 export default function MatchesScreen() {
   const theme = useTheme();
@@ -24,29 +31,55 @@ export default function MatchesScreen() {
   const isMobile = screenWidth < 768;
 
   const { matches = [], loading, error, reload } = useMatches();
+  const { players = [] } = usePlayers();
+  const { officials = [] } = useOfficials();
 
   const [openModal, setOpenModal] = useState(false);
   const [editingData, setEditingData] = useState<any>(null);
+  const [tournaments, setTournaments] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchTournaments();
+  }, []);
+
+  const fetchTournaments = async () => {
+  try {
+    const response = await tournamentService.getTournaments();
+
+    console.log('TOURNAMENT RESPONSE:', response);
+
+    setTournaments(
+      response?.data?.data ||
+      response?.data ||
+      []
+    );
+  } catch (error) {
+    console.log('Failed to fetch tournaments:', error);
+  }
+};
 
   const handleSave = async (formData: any) => {
     try {
       const payload = {
-  match_date: formData.matchDate,
-  match_time: formData.matchTime,
-  court_no: formData.courtNo,
-  match_no: formData.matchNo,
+        tournament_id: formData.tournament_id,
 
-  age_category: formData.ageCategory,
-  gender: formData.gender,
+        match_date: formData.match_date,
+        match_time: formData.match_time,
+        court_no: formData.court_no,
+        match_no: formData.match_no,
 
-  red_player: formData.redPlayer,
-  blue_player: formData.bluePlayer,
+        age_category: formData.age_category,
+        gender: formData.gender,
 
-  digital_scorer: formData.digitalScorer,
-  referee_1: formData.referee1,
-  referee_2: formData.referee2,
-};
-      
+        red_player: formData.red_player,
+        blue_player: formData.blue_player,
+
+        digital_scorer: formData.digital_scorer,
+        referee_1: formData.referee_1,
+        referee_2: formData.referee_2,
+      };
+
+      console.log('FINAL MATCH PAYLOAD:', payload);
 
       if (editingData) {
         await matchService.updateMatch(editingData.id, payload);
@@ -57,9 +90,27 @@ export default function MatchesScreen() {
       await reload();
       closeModal();
     } catch (err: any) {
-  console.log('422 DETAILS:', err?.response?.data);
-  Alert.alert("Error", "Failed to save match data.");
-}
+      console.log('422 DETAILS:', err?.response?.data);
+      Alert.alert('Error', 'Failed to save match data.');
+    }
+  };
+
+  const handleStartMatch = (match: any) => {
+    router.push({
+      pathname: '/MatchScreen',
+      params: {
+        matchId: String(match.id),
+
+        redPlayerName: match.red_player,
+        bluePlayerName: match.blue_player,
+
+        ageCategory: match.age_category,
+        gender: match.gender,
+
+        matchNo: match.match_no,
+        courtNo: match.court_no,
+      },
+    });
   };
 
   const handleDelete = (id: any) => {
@@ -86,7 +137,11 @@ export default function MatchesScreen() {
         'Are you sure, want to delete Match Details?',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Delete', style: 'destructive', onPress: performDelete },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: performDelete,
+          },
         ]
       );
     }
@@ -99,15 +154,21 @@ export default function MatchesScreen() {
 
   const openEditModal = (match: any) => {
     const formattedData = {
-      ...match,
+      id: match.id,
+
+      tournament_id: match.tournament_id,
+
       matchDate: match.match_date,
       matchTime: match.match_time,
       courtNo: match.court_no,
       matchNo: match.match_no,
+
       ageCategory: match.age_category,
       gender: match.gender,
+
       redPlayer: match.red_player,
       bluePlayer: match.blue_player,
+
       digitalScorer: match.digital_scorer,
       referee1: match.referee_1,
       referee2: match.referee_2,
@@ -121,7 +182,7 @@ export default function MatchesScreen() {
     setOpenModal(false);
     setEditingData(null);
   };
-
+console.log('TOURNAMENTS:', tournaments);
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScrollView
@@ -136,7 +197,10 @@ export default function MatchesScreen() {
         <MatchesHeader onEdit={openCreateModal} />
 
         {loading && (
-          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <ActivityIndicator
+            size="large"
+            color={theme.colors.primary}
+          />
         )}
 
         {error ? (
@@ -159,9 +223,10 @@ export default function MatchesScreen() {
         >
           {isMobile ? (
             <MatchCardList
-              matches={matches || []}
+              matches={matches}
               onEdit={openEditModal}
               onDelete={handleDelete}
+              onStartMatch={handleStartMatch}
             />
           ) : (
             <View
@@ -171,9 +236,10 @@ export default function MatchesScreen() {
               }}
             >
               <MatchTable
-                matches={matches || []}
+                matches={matches}
                 onEdit={openEditModal}
                 onDelete={handleDelete}
+                onStartMatch={handleStartMatch}
               />
             </View>
           )}
@@ -188,16 +254,19 @@ export default function MatchesScreen() {
             bottom: 0,
             left: 0,
             right: 0,
-            backgroundColor: 'rgba(15,23,42,0.45)',
+            backgroundColor: 'transparent',
             justifyContent: 'center',
             alignItems: 'center',
             zIndex: 1000,
           }}
         >
           <CreateMatchModal
-            initialData={editingData}
             onSave={handleSave}
             onClose={closeModal}
+            initialData={editingData}
+            players={players}
+            officials={officials}
+            tournaments={tournaments}
           />
         </View>
       )}

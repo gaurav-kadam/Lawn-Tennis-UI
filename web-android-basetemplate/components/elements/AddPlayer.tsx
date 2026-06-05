@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import {
-    ScrollView,
-    Text,
-    TouchableOpacity,
-    View,
-    useWindowDimensions,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
 } from 'react-native';
 
 import { useTheme } from '../../theme/themeContext';
@@ -63,8 +63,10 @@ export default function CreatePlayerModal({
     if (currentStep === 1) {
       if (!formData.name.trim()) stepErrors.name = 'Player name is required';
       if (!formData.age.trim()) stepErrors.age = 'Age is required';
+else if (Number.isNaN(Number(formData.age))) stepErrors.age = 'Age must be a number';
       if (!formData.gender) stepErrors.gender = 'Gender is required';
-      if (!formData.weight.trim()) stepErrors.weight = 'Weight is required';
+if (!formData.weight.trim()) stepErrors.weight = 'Weight is required';
+else if (Number.isNaN(Number(formData.weight))) stepErrors.weight = 'Weight must be a number';
       if (!formData.category) stepErrors.category = 'Category is required';
     }
 
@@ -104,9 +106,20 @@ export default function CreatePlayerModal({
     console.log('ERRORS:', errors);
 
     if (valid) {
-      console.log('CALLING ONSAVE');
-      onSave(formData);
-    }
+  const payload = {
+    name: formData.name.trim(),
+    age: Number(formData.age),
+    gender: formData.gender,
+    state: formData.state.trim(),
+    city: formData.city.trim(),
+    mobile: formData.mobile.trim(),
+    weight: Number(formData.weight),
+    category: formData.category,
+  };
+
+  console.log('PLAYER PAYLOAD:', payload);
+  onSave(payload);
+}
 
     return;
   }
