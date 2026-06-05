@@ -1,14 +1,12 @@
-import React from 'react';
-import {
-    Modal,
-    ScrollView,
-    Text,
-    View,
-} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Modal, Text, View } from 'react-native';
 
 import Button from '@/components/ui/Button';
 import { useTheme } from '@/theme/themeContext';
 
+import ScoreSheetPreview from './score-sheet/ScoreSheetPreview';
+import { getClassificationPoints } from './score-sheet/scoreSheetRules';
+import { ResultType, ScoreSheetData } from './score-sheet/scoreSheet.types';
 import { SessionResult } from './types';
 
 type Props = {
@@ -24,155 +22,162 @@ export default function MatchResultModal({
 }: Props) {
   const theme = useTheme();
 
-  const totalRed = results.reduce(
+  const [scoreSheetOpen, setScoreSheetOpen] = useState(false);
+  const [resultType] = useState<ResultType>('PP');
+
+  const redTotal = results.reduce(
     (sum, item) => sum + item.redScore,
     0
   );
 
-  const totalBlue = results.reduce(
+  const blueTotal = results.reduce(
     (sum, item) => sum + item.blueScore,
     0
   );
 
   const winner =
-    totalRed > totalBlue
+    redTotal > blueTotal
       ? 'RED'
-      : totalBlue > totalRed
-      ? 'BLUE'
-      : 'DRAW';
+      : blueTotal > redTotal
+        ? 'BLUE'
+        : '';
+
+  const classification = getClassificationPoints(
+    resultType,
+    winner
+  );
+
+  const scoreSheetData: ScoreSheetData = useMemo(
+    () => ({
+      matchNumber: 'M-001',
+      sportWeightRound: 'KUSHTI / 74KG / FINAL',
+
+      referee: 'Referee',
+      judge: 'Judge',
+      matChairman: 'Mat Chairman',
+
+      redName: 'Red Wrestler',
+      redCountry: 'IND',
+      redNo: '1',
+
+      blueName: 'Blue Wrestler',
+      blueCountry: 'IND',
+      blueNo: '2',
+
+      redPeriod1: results[0]?.redScore ?? 0,
+      redPeriod2: results[1]?.redScore ?? 0,
+
+      bluePeriod1: results[0]?.blueScore ?? 0,
+      bluePeriod2: results[1]?.blueScore ?? 0,
+
+      redTotal,
+      blueTotal,
+
+      redClassificationPoints:
+        classification.redClassificationPoints,
+      blueClassificationPoints:
+        classification.blueClassificationPoints,
+
+      winner,
+      finishTime: new Date().toLocaleTimeString(),
+
+      resultType,
+    }),
+    [results, redTotal, blueTotal, winner, classification, resultType]
+  );
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-    >
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: 'rgba(0,0,0,0.7)',
-          justifyContent: 'center',
-          padding: theme.spacing.lg,
-        }}
-      >
+    <>
+      <Modal visible={visible} transparent animationType="fade">
         <View
           style={{
-            backgroundColor: theme.colors.background,
-            borderRadius: theme.radius.lg,
+            flex: 1,
+            backgroundColor: `${theme.colors.textPrimary}73`,
+            justifyContent: 'center',
+            alignItems: 'center',
             padding: theme.spacing.lg,
-            maxHeight: '85%',
           }}
         >
-          <Text
-            style={{
-              fontSize: 24,
-              fontWeight: '900',
-              color: theme.colors.textPrimary,
-              marginBottom: theme.spacing.md,
-              textAlign: 'center',
-            }}
-          >
-            Match Result
-          </Text>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-          >
-            {results.map((item) => (
-              <View
-                key={item.session}
-                style={{
-                  backgroundColor:
-                    theme.colors.surface,
-                  padding: theme.spacing.md,
-                  borderRadius: theme.radius.md,
-                  marginBottom: theme.spacing.sm,
-                }}
-              >
-                <Text
-                  style={{
-                    color:
-                      theme.colors.textSecondary,
-                    marginBottom: 4,
-                    fontWeight: '700',
-                  }}
-                >
-                  Session {item.session}
-                </Text>
-
-                <Text
-                  style={{
-                    color:
-                      theme.colors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: '800',
-                  }}
-                >
-                  RED {item.redScore} - BLUE{' '}
-                  {item.blueScore}
-                </Text>
-              </View>
-            ))}
-          </ScrollView>
-
           <View
             style={{
-              marginTop: theme.spacing.md,
-              borderTopWidth: 1,
-              borderTopColor:
-                theme.colors.border,
-              paddingTop: theme.spacing.md,
+              width: '100%',
+              maxWidth: theme.spacing.xl * 16,
+              backgroundColor: theme.colors.surface,
+              borderRadius: theme.radius.lg,
+              padding: theme.spacing.xl,
+              ...theme.shadow.medium,
             }}
           >
             <Text
               style={{
-                color: theme.colors.textPrimary,
-                fontSize: 22,
+                fontSize: theme.typography.sizes.h2,
                 fontWeight: '900',
+                color: theme.colors.textPrimary,
                 textAlign: 'center',
               }}
             >
-              Final Score
+              Match Result
             </Text>
 
             <Text
               style={{
+                marginTop: theme.spacing.md,
+                fontSize: theme.typography.sizes.h3,
                 color: theme.colors.textPrimary,
-                fontSize: 20,
-                marginTop: 8,
                 textAlign: 'center',
+                fontWeight: '800',
               }}
             >
-              RED {totalRed} - BLUE {totalBlue}
+              Winner: {winner || 'Draw'}
             </Text>
 
             <Text
               style={{
-                fontSize: 24,
-                fontWeight: '900',
+                marginTop: theme.spacing.sm,
+                color: theme.colors.textSecondary,
                 textAlign: 'center',
-                marginTop: 10,
-                color:
-                  winner === 'RED'
-                    ? '#ff4444'
-                    : winner === 'BLUE'
-                    ? '#4488ff'
-                    : theme.colors.textPrimary,
               }}
             >
-              Winner: {winner}
+              Final Score: RED {redTotal} - BLUE {blueTotal}
             </Text>
+
+            <View style={{ marginTop: theme.spacing.lg }}>
+              {results.map((item) => (
+                <Text
+                  key={item.session}
+                  style={{
+                    color: theme.colors.textSecondary,
+                    marginBottom: theme.spacing.xs,
+                  }}
+                >
+                  Session {item.session}: RED {item.redScore} - BLUE{' '}
+                  {item.blueScore}
+                </Text>
+              ))}
+            </View>
+
+            <Button
+              title="View Score Sheet"
+              variant="primary"
+              style={{ marginTop: theme.spacing.lg }}
+              onPress={() => setScoreSheetOpen(true)}
+            />
+
+            <Button
+              title="Close"
+              variant="outline"
+              style={{ marginTop: theme.spacing.sm }}
+              onPress={onClose}
+            />
           </View>
-
-          <Button
-            title="Close"
-            onPress={onClose}
-            style={{
-              marginTop: theme.spacing.lg,
-            }}
-          />
         </View>
-      </View>
-    </Modal>
+      </Modal>
+
+      <ScoreSheetPreview
+        visible={scoreSheetOpen}
+        data={scoreSheetData}
+        onClose={() => setScoreSheetOpen(false)}
+      />
+    </>
   );
 }

@@ -2,10 +2,10 @@ import { Text, View } from 'react-native';
 
 import Card from '../ui/Card';
 import { useTheme } from '@/theme/themeContext';
-import TournamentActions from './MatchActions';
+import MatchActions from './MatchActions';
 
 export default function MatchCardList({
-  tournaments,
+  matches,
   onEdit,
   onDelete,
 }: any) {
@@ -13,47 +13,66 @@ export default function MatchCardList({
 
   return (
     <View style={{ gap: 14 }}>
-      {tournaments.map((t: any) => (
-        <Card key={t.id} variant="elevated">
-          <View style={{ padding: 16, gap: 12 }}>
-
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: '700',
-                color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontFamily,
-              }}
-            >
-              {t.tournament_name}
-            </Text>
-
-            <View style={{ gap: 6 }}>
-              <Text style={styles.label(theme)}>
-                Start: {t.start_date || '—'}
+      {matches && matches.length > 0 ? (
+        matches.map((match: any) => (
+          <Card key={match.id} variant="elevated">
+            <View style={{ padding: 16, gap: 12 }}>
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: '700',
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontFamily,
+                }}
+              >
+                Match No: {match.match_no || '—'}
               </Text>
 
-              <Text style={styles.label(theme)}>
-                End: {t.end_date || '—'}
-              </Text>
+              <View style={{ gap: 6 }}>
+                <Text style={styles.label(theme)}>
+                  Date: {match.match_date || '—'}
+                </Text>
 
-              <Text style={styles.label(theme)}>
-                Section: {t.section || '—'}
-              </Text>
+                <Text style={styles.label(theme)}>
+                  Time: {match.match_time || '—'}
+                </Text>
 
-              <Text style={styles.label(theme)}>
-                Gender: {t.gender || '—'}
-              </Text>
+                <Text style={styles.label(theme)}>
+                  Court: {match.court_no || '—'}
+                </Text>
+
+                <Text style={styles.label(theme)}>
+                  Age Category: {match.age_category || '—'}
+                </Text>
+
+                <Text style={styles.label(theme)}>
+                  Red Player: {match.red_player || '—'}
+                </Text>
+
+                <Text style={styles.label(theme)}>
+                  Blue Player: {match.blue_player || '—'}
+                </Text>
+
+                <Text style={styles.label(theme)}>
+                  Gender: {match.gender || '—'}
+                </Text>
+              </View>
+
+              <MatchActions
+                match={match}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
             </View>
-
-            <TournamentActions
-              tournament={t}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
+          </Card>
+        ))
+      ) : (
+        <Card variant="elevated">
+          <View style={{ padding: 20, alignItems: 'center' }}>
+            <Text style={styles.label(theme)}>No matches found</Text>
           </View>
         </Card>
-      ))}
+      )}
     </View>
   );
 }
