@@ -123,14 +123,14 @@ const scorerOptions = officials
 console.log('OFFICIALS FROM API:', officials);
 
 const tournamentOptions = tournaments
-  .filter((tournament: any) => tournament?.id)
+  .filter((tournament: any) => tournament?.tournament_code)
   .map((tournament: any) => ({
     label:
       tournament.name ||
       tournament.tournament_name ||
       tournament.title ||
-      `Tournament ${tournament.id}`,
-    value: String(tournament.id),
+      `Tournament ${tournament.tournament_code}`,
+    value: String(tournament.tournament_code),
   }));
 
   const update = (field: string, value: any) => {
@@ -216,7 +216,7 @@ const tournamentOptions = tournaments
   const handleFinalSave = () => {
   if (validateStep()) {
     const payload = {
-      tournament_id: Number(formData.tournamentId),
+      tournament_code: formData.tournamentId,
 
       match_date: formData.matchDate,
       match_time: formData.matchTime,
@@ -288,7 +288,8 @@ const tournamentOptions = tournaments
                   <Select
                     label="Tournament"
                     value={formData.tournamentId}
-                    onChange={(value: any) => update('tournamentId', value)}
+                    onChange={(value: any) => {console.log('Tournament ID:', value); update('tournamentId', value)}}
+                    
                     options={tournamentOptions}
                   />
 

@@ -59,9 +59,10 @@ export default function MatchesScreen() {
 };
 
   const handleSave = async (formData: any) => {
+    console.log('FORM DATA TO SAVE:', formData);
     try {
       const payload = {
-        tournament_id: formData.tournament_id,
+        tournament_code: formData.tournament_code,
 
         match_date: formData.match_date,
         match_time: formData.match_time,
@@ -156,7 +157,7 @@ export default function MatchesScreen() {
     const formattedData = {
       id: match.id,
 
-      tournament_id: match.tournament_id,
+      tournament_id: match.tournament_code,
 
       matchDate: match.match_date,
       matchTime: match.match_time,
