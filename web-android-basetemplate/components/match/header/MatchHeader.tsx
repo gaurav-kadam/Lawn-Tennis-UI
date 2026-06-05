@@ -21,11 +21,16 @@ type Props = {
 
   session: number;
 
+  redPlayerName?: string;
+ bluePlayerName?: string;
+ matchNo?: string;
+ courtNo?: string;
+
   onToggleTimer: () => void;
   onEndMatch: () => void;
   onUndo: () => void;
   onResetMatch: () => void;
-
+  onEndSession: () => void;
   undoDisabled: boolean;
 
   timeLeft: number;
@@ -34,6 +39,10 @@ type Props = {
 };
 
 export default function MatchHeader({
+  redPlayerName = 'Red Player',
+  bluePlayerName = 'Blue Player',
+  matchNo = '',
+  courtNo = '',
   selectedWrestler,
   onSelectWrestler,
   redScore,
@@ -43,6 +52,7 @@ export default function MatchHeader({
   onToggleTimer,
   onEndMatch,
   onUndo,
+  onEndSession,
   onResetMatch,
   undoDisabled,
   timeLeft,
@@ -103,14 +113,14 @@ export default function MatchHeader({
               size="sm"
               variant="outline"
               disabled={session !== 1}
-              onPress={onEndMatch}
+              onPress={onEndSession}
             />
 
             <Button
               title="End Match"
               size="sm"
               variant="danger"
-              disabled={session !== 2}
+              disabled={false}
               onPress={onEndMatch}
             />
 

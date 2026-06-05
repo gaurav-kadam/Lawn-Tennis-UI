@@ -4,9 +4,9 @@ import { Modal, Text, View } from 'react-native';
 import Button from '@/components/ui/Button';
 import { useTheme } from '@/theme/themeContext';
 
+import { ResultType, ScoreSheetData } from './score-sheet/scoreSheet.types';
 import ScoreSheetPreview from './score-sheet/ScoreSheetPreview';
 import { getClassificationPoints } from './score-sheet/scoreSheetRules';
-import { ResultType, ScoreSheetData } from './score-sheet/scoreSheet.types';
 import { SessionResult } from './types';
 
 type Props = {
@@ -156,19 +156,29 @@ export default function MatchResultModal({
               ))}
             </View>
 
-            <Button
-              title="View Score Sheet"
-              variant="primary"
-              style={{ marginTop: theme.spacing.lg }}
-              onPress={() => setScoreSheetOpen(true)}
-            />
+            <View
+  style={{
+    flexDirection: 'row',
+    gap: theme.spacing.md,
+    marginTop: theme.spacing.lg,
+  }}
+>
+  <View style={{ flex: 1 }}>
+    <Button
+      title="View Score Sheet"
+      variant="primary"
+      onPress={() => setScoreSheetOpen(true)}
+    />
+  </View>
 
-            <Button
-              title="Close"
-              variant="outline"
-              style={{ marginTop: theme.spacing.sm }}
-              onPress={onClose}
-            />
+  <View style={{ flex: 1 }}>
+    <Button
+      title="Close"
+      variant="outline"
+      onPress={onClose}
+    />
+  </View>
+</View>
           </View>
         </View>
       </Modal>

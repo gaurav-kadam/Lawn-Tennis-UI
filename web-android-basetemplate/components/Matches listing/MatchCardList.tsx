@@ -1,13 +1,14 @@
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 
-import Card from '../ui/Card';
 import { useTheme } from '@/theme/themeContext';
+import Card from '../ui/Card';
 import MatchActions from './MatchActions';
 
 export default function MatchCardList({
   matches,
   onEdit,
   onDelete,
+  onStartMatch,
 }: any) {
   const theme = useTheme();
 
@@ -58,6 +59,27 @@ export default function MatchCardList({
                 </Text>
               </View>
 
+              <TouchableOpacity
+                onPress={() => onStartMatch(match)}
+                style={{
+                  backgroundColor: theme.colors.primary,
+                  paddingVertical: 12,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#FFFFFF',
+                    fontWeight: '700',
+                    fontSize: 14,
+                    fontFamily: theme.typography.fontFamily,
+                  }}
+                >
+                  Start Match
+                </Text>
+              </TouchableOpacity>
+
               <MatchActions
                 match={match}
                 onEdit={onEdit}
@@ -69,7 +91,9 @@ export default function MatchCardList({
       ) : (
         <Card variant="elevated">
           <View style={{ padding: 20, alignItems: 'center' }}>
-            <Text style={styles.label(theme)}>No matches found</Text>
+            <Text style={styles.label(theme)}>
+              No matches found
+            </Text>
           </View>
         </Card>
       )}

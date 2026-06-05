@@ -8,19 +8,24 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import CreatePlayerModal from '../../components/elements/AddPlayer';
-import { usePlayers } from '../../hooks/useplayers';
-import playerService from '../../services/player/Player.services';
-import { useTheme } from '../../theme/themeContext';
-
 import PlayerCardList from '@/components/Players/PlayerCardList';
 import PlayerHeader from '@/components/Players/PlayerHeader';
 import PlayerTable from '@/components/Players/PlayerTable';
+import CreatePlayerModal from '@/components/elements/AddPlayer';
+
+import { usePlayers } from '@/hooks/useplayers';
+import playerService from '@/services/player/Player.services';
+import { useTheme } from '@/theme/themeContext';
+import { tokens } from '@/theme/token';
+
+const TABLET_BREAKPOINT = 768;
+const MODAL_Z_INDEX = 1000;
 
 export default function PlayersScreen() {
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
-  const isMobile = screenWidth < 768;
+
+  const isMobile = screenWidth < TABLET_BREAKPOINT;
 
   const { players, loading, reload } = usePlayers();
 
@@ -35,9 +40,9 @@ export default function PlayersScreen() {
         await playerService.createPlayer(data);
       }
 
-      reload();
+      await reload();
       closeModal();
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to save player data.');
     }
   };
@@ -46,10 +51,10 @@ export default function PlayersScreen() {
     const performDelete = async () => {
       try {
         await playerService.deletePlayer(id);
-        reload();
-      } catch (err) {
+        await reload();
+      } catch {
         if (Platform.OS === 'web') {
-          alert('Failed to delete player.');
+          window.alert('Failed to delete player.');
         } else {
           Alert.alert('Error', 'Failed to delete player.');
         }
@@ -61,11 +66,24 @@ export default function PlayersScreen() {
         performDelete();
       }
     } else {
-      Alert.alert('Delete Player', 'Are you sure, want to delete Player Details?', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: performDelete },
-      ]);
+      Alert.alert(
+        'Delete Player',
+        'Are you sure, want to delete Player Details?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: performDelete,
+          },
+        ]
+      );
     }
+  };
+
+  const openCreateModal = () => {
+    setEditingPlayer(null);
+    setOpenModal(true);
   };
 
   const openEditModal = (player: any) => {
@@ -90,17 +108,12 @@ export default function PlayersScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <View style={styles.container(theme)}>
       <ScrollView
         scrollEnabled={isMobile}
-        contentContainerStyle={{
-          flexGrow: 1,
-          padding: isMobile
-            ? theme.spacing.md || 15
-            : theme.spacing.xl || 25,
-        }}
+        contentContainerStyle={styles.scrollContent(isMobile)}
       >
-        <PlayerHeader onEdit={setOpenModal} />
+        <PlayerHeader onEdit={openCreateModal} />
 
         {loading && (
           <ActivityIndicator
@@ -109,12 +122,7 @@ export default function PlayersScreen() {
           />
         )}
 
-        <View
-          style={{
-            flex: 1,
-            minHeight: isMobile ? 'auto' : 0,
-          }}
-        >
+        <View style={styles.contentWrapper(isMobile)}>
           {isMobile ? (
             <PlayerCardList
               players={players}
@@ -122,12 +130,7 @@ export default function PlayersScreen() {
               onDelete={handleDelete}
             />
           ) : (
-            <View
-              style={{
-                flex: 1,
-                overflow: 'hidden',
-              }}
-            >
+            <View style={styles.tableWrapper}>
               <PlayerTable
                 players={players}
                 onEdit={openEditModal}
@@ -139,18 +142,7 @@ export default function PlayersScreen() {
       </ScrollView>
 
       {openModal && (
-        <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: 'transparent',
-            justifyContent: 'center',
-            zIndex: 1000,
-          }}
-        >
+        <View style={styles.modalOverlay}>
           <CreatePlayerModal
             onSave={handleSave}
             onClose={closeModal}
@@ -161,3 +153,37 @@ export default function PlayersScreen() {
     </View>
   );
 }
+
+const styles = {
+  container: (theme: any) => ({
+    flex: tokens.layout.flexFull,
+    backgroundColor: theme.colors.background,
+  }),
+
+  scrollContent: (isMobile: boolean) => ({
+    flexGrow: tokens.layout.flexFull,
+    padding: isMobile ? tokens.spacing.md : tokens.spacing.xl,
+  }),
+
+  contentWrapper: (isMobile: boolean) => ({
+    flex: tokens.layout.flexFull,
+    minHeight: isMobile ? undefined : 0,
+  }),
+
+  tableWrapper: {
+    flex: tokens.layout.flexFull,
+    overflow: 'hidden' as const,
+  },
+
+  modalOverlay: {
+    position: 'absolute' as const,
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent',
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
+    zIndex: MODAL_Z_INDEX,
+  },
+};
