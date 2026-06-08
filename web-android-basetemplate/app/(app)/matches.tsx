@@ -59,42 +59,22 @@ export default function MatchesScreen() {
 };
 
   const handleSave = async (formData: any) => {
-    console.log('FORM DATA TO SAVE:', formData);
-    try {
-      const payload = {
-        tournament_code: formData.tournament_code,
+  console.log('FORM DATA TO SAVE:', formData);
 
-        match_date: formData.match_date,
-        match_time: formData.match_time,
-        court_no: formData.court_no,
-        match_no: formData.match_no,
-
-        age_category: formData.age_category,
-        gender: formData.gender,
-
-        red_player: formData.red_player,
-        blue_player: formData.blue_player,
-
-        digital_scorer: formData.digital_scorer,
-        referee_1: formData.referee_1,
-        referee_2: formData.referee_2,
-      };
-
-      console.log('FINAL MATCH PAYLOAD:', payload);
-
-      if (editingData) {
-        await matchService.updateMatch(editingData.id, payload);
-      } else {
-        await matchService.createMatch(payload);
-      }
-
-      await reload();
-      closeModal();
-    } catch (err: any) {
-      console.log('422 DETAILS:', err?.response?.data);
-      Alert.alert('Error', 'Failed to save match data.');
+  try {
+    if (editingData) {
+      await matchService.updateMatch(editingData.id, formData);
+    } else {
+      await matchService.createMatch(formData);
     }
-  };
+
+    await reload();
+    closeModal();
+  } catch (err: any) {
+    console.log('422 DETAILS:', err?.response?.data);
+    Alert.alert('Error', 'Failed to save match data.');
+  }
+};
 
   const handleStartMatch = (match: any) => {
     router.push({
@@ -170,9 +150,9 @@ export default function MatchesScreen() {
       redPlayer: match.red_player,
       bluePlayer: match.blue_player,
 
-      digitalScorer: match.digital_scorer,
-      referee1: match.referee_1,
-      referee2: match.referee_2,
+      digital_scorer_id: match.digital_scorer_id,
+      referee_1_id: match.referee_1_id,
+      referee_2_id: match.referee_2_id,
     };
 
     setEditingData(formattedData);
@@ -238,6 +218,7 @@ console.log('TOURNAMENTS:', tournaments);
             >
               <MatchTable
                 matches={matches}
+                officials={officials}
                 onEdit={openEditModal}
                 onDelete={handleDelete}
                 onStartMatch={handleStartMatch}

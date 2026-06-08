@@ -16,12 +16,24 @@ const TABLE_MAX_HEIGHT = 500;
 
 export default function MatchesTable({
   matches,
+  officials = [],
   onEdit,
   onDelete,
   onStartMatch,
 }: any) {
   const theme = useTheme();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  
+  console.log('MATCH TABLE OFFICIALS:', officials);
+  console.log('MATCH TABLE MATCHES:', matches);
+  
+  const getOfficialCode = (officialId: any) => {
+  const official = officials.find(
+    (item: any) => String(item.id) === String(officialId)
+  );
+
+  return official?.official_code || '—';
+};
 
   return (
     <View style={styles.wrapper}>
@@ -34,6 +46,13 @@ export default function MatchesTable({
           <Text style={[styles.headerText(theme), { flex: 1.5 }]}>Team B</Text>
           <Text style={[styles.headerText(theme), { flex: 1.4 }]}>
             Digital Scorer
+          </Text>
+          <Text style={[styles.headerText(theme), { flex: 1.4 }]}>
+            Referee 1
+          </Text>
+
+          <Text style={[styles.headerText(theme), { flex: 1.4 }]}>
+            Referee 2
           </Text>
           <Text style={[styles.headerText(theme), { width: ACTION_WIDTH }]}>
             Actions
@@ -101,7 +120,15 @@ export default function MatchesTable({
                       numberOfLines={1}
                       style={[styles.cellText(theme), { flex: 1.4 }]}
                     >
-                      {m.digital_scorer || '—'}
+                      {m.digital_scorer_id ? getOfficialCode(m.digital_scorer_id) : '—'}
+                    </Text>
+
+                    <Text numberOfLines={1} style={[styles.cellText(theme), { flex: 1.4 }]}>
+                      {m.referee_1_id ? getOfficialCode(m.referee_1_id) : '—'}
+                    </Text>
+                                        
+                    <Text numberOfLines={1} style={[styles.cellText(theme), { flex: 1.4 }]}>
+                      {m.referee_2_id ? getOfficialCode(m.referee_2_id) : '—'}
                     </Text>
 
                     <View style={styles.actionGroup}>

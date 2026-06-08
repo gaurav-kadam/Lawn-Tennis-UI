@@ -62,9 +62,15 @@ export default function CreateMatchModal({
     gender: initialData?.gender || 'Men',
     redPlayer: initialData?.redPlayer || '',
     bluePlayer: initialData?.bluePlayer || '',
-    digitalScorer: initialData?.digitalScorer || '',
-    referee1: initialData?.referee1 || '',
-    referee2: initialData?.referee2 || '',
+    digitalScorer: initialData?.digital_scorer_id
+      ? String(initialData.digital_scorer_id)
+      : '',
+    referee1: initialData?.referee_1_id
+      ? String(initialData.referee_1_id)
+      : '',
+    referee2: initialData?.referee_2_id
+      ? String(initialData.referee_2_id)
+      : '',
   });
 
   const getPersonName = (item: any) => {
@@ -94,30 +100,30 @@ const playerOptions = players
   }));
 
 const officialOptions = officials
-  .filter((official: any) => getPersonName(official))
+  .filter((official: any) => official?.id)
   .map((official: any) => ({
     label: `${getPersonName(official)} (${getPersonRole(official) || 'Official'})`,
-    value: getPersonName(official),
+    value: String(official.id),
   }));
 
 const refereeOptions = officials
   .filter((official: any) =>
     getPersonRole(official).toLowerCase().includes('referee')
   )
-  .filter((official: any) => getPersonName(official))
+  .filter((official: any) => official?.id && getPersonName(official))
   .map((official: any) => ({
     label: `${getPersonName(official)} (${getPersonRole(official) || 'Referee'})`,
-    value: getPersonName(official),
+    value: String(official.id),
   }));
 
 const scorerOptions = officials
   .filter((official: any) =>
     getPersonRole(official).toLowerCase().includes('scorer')
   )
-  .filter((official: any) => getPersonName(official))
+  .filter((official: any) => official?.id && getPersonName(official))
   .map((official: any) => ({
     label: `${getPersonName(official)} (${getPersonRole(official) || 'Scorer'})`,
-    value: getPersonName(official),
+    value: String(official.id),
   }));
 
 console.log('OFFICIALS FROM API:', officials);
@@ -229,9 +235,9 @@ const tournamentOptions = tournaments
       red_player: formData.redPlayer,
       blue_player: formData.bluePlayer,
 
-      digital_scorer: formData.digitalScorer,
-      referee_1: formData.referee1,
-      referee_2: formData.referee2,
+      digital_scorer_id: Number(formData.digitalScorer),
+      referee_1_id: Number(formData.referee1),
+      referee_2_id: Number(formData.referee2),
     };
 
     console.log('MATCH PAYLOAD:', payload);

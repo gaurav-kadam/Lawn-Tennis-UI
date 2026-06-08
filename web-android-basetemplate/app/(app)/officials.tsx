@@ -66,7 +66,8 @@ export default function OfficialsScreen() {
       phoneNo: official.phone_no,
       gender: official.gender,
       state: official.state,
-      city: official.city
+      city: official.city,
+       dob: official.dob || ''
     });
     setOpenModal(true);
   };

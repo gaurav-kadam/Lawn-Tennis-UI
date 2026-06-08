@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 
 import {
-  View,
-  Text,
   ScrollView,
+  Text,
   useWindowDimensions,
+  View,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
@@ -12,10 +12,10 @@ import { useRouter } from 'expo-router';
 
 import { useTheme } from '../../theme/themeContext';
 
-import UserService from '../../services/users/user.Service';
+import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
-import Button from '@/components/ui/Button';
+import UserService from '../../services/users/user.Service';
 
 export default function CreateUserScreen() {
 
@@ -128,7 +128,7 @@ export default function CreateUserScreen() {
             <Text
               style={{
                 fontSize:
-                  theme.typography.h2,
+                  theme.typography.sizes.h2,
 
                 fontWeight: '800',
 
