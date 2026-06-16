@@ -1,22 +1,35 @@
 import { Text, View } from 'react-native';
 
-import Card from '../ui/Card';
 import { useTheme } from '@/theme/themeContext';
-import TournamentActions from './OfficialsActions';
+import Card from '../ui/Card';
+import OfficialsActions from './OfficialsActions';
+
+type Props = {
+  tournaments?: any[];
+  officials?: any[];
+  onEdit?: (official: any) => void;
+  onDelete?: (id: any) => void;
+};
 
 export default function OfficialsCardList({
   tournaments,
+  officials,
   onEdit,
   onDelete,
-}: any) {
+}: Props) {
   const theme = useTheme();
+
+  const data = officials || tournaments || [];
+  const canShowActions = Boolean(onEdit || onDelete);
+
+  const getFullName = (item: any) =>
+    `${item.first_name || ''} ${item.last_name || ''}`.trim() || '—';
 
   return (
     <View style={{ gap: 14 }}>
-      {tournaments.map((t: any) => (
-        <Card key={t.id} variant="elevated">
+      {data.map((official: any) => (
+        <Card key={official.id} variant="elevated">
           <View style={{ padding: 16, gap: 12 }}>
-
             <Text
               style={{
                 fontSize: 18,
@@ -25,32 +38,43 @@ export default function OfficialsCardList({
                 fontFamily: theme.typography.fontFamily,
               }}
             >
-              {t.tournament_name}
+              {getFullName(official)}
             </Text>
 
             <View style={{ gap: 6 }}>
               <Text style={styles.label(theme)}>
-                Start: {t.start_date || '—'}
+                Email: {official.email || '—'}
               </Text>
 
               <Text style={styles.label(theme)}>
-                End: {t.end_date || '—'}
+                Phone: {official.phone_no || '—'}
               </Text>
 
               <Text style={styles.label(theme)}>
-                Section: {t.section || '—'}
+                State: {official.state || '—'}
               </Text>
 
               <Text style={styles.label(theme)}>
-                Gender: {t.gender || '—'}
+                Gender: {official.gender || '—'}
+              </Text>
+
+              <Text style={styles.label(theme)}>
+                Status:{' '}
+                {official.is_active === true
+                  ? 'Active'
+                  : official.is_active === false
+                    ? 'Inactive'
+                    : '—'}
               </Text>
             </View>
 
-            <TournamentActions
-              tournament={t}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
+            {canShowActions && (
+              <OfficialsActions
+                official={official}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
+            )}
           </View>
         </Card>
       ))}

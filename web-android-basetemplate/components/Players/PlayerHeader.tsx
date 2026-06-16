@@ -4,7 +4,7 @@ import { useTheme } from '@/theme/themeContext';
 import Button from '../ui/Button';
 
 type Props = {
-  onEdit: (value: boolean) => void;
+  onEdit?: () => void;
 };
 
 export default function PlayerHeader({ onEdit }: Props) {
@@ -16,11 +16,11 @@ export default function PlayerHeader({ onEdit }: Props) {
         marginBottom: 24,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: theme.colors.surface,
         borderWidth: 1,
-        borderColor: 'rgba(15,23,42,0.06)',
+        borderColor: theme.colors.border,
         padding: theme.spacing.md,
-        borderRadius: 18,
+        borderRadius: theme.spacing.md,
       }}
     >
       <View style={{ flex: 1 }}>
@@ -45,12 +45,14 @@ export default function PlayerHeader({ onEdit }: Props) {
         </Text>
       </View>
 
-      <Button
-        title="+ New Player"
-        variant="outline"
-        size="sm"
-        onPress={() => onEdit(true)}
-      />
+      
+        <Button
+          title="+ New Player"
+          variant="outline"
+          size="sm"
+          onPress={onEdit}
+        />
+      
     </View>
   );
 }

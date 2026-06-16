@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTheme } from '../../theme/themeContext';
 
 export default function Select({
@@ -40,32 +40,38 @@ export default function Select({
       </Pressable>
 
       {/* Options */}
-      {open && (
-        <View
+{open && (
+  <View
+    style={{
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      marginTop: 4,
+      borderRadius: theme.radius.md,
+      backgroundColor: theme.colors.surface,
+      
+    }}
+  >
+    <ScrollView
+      nestedScrollEnabled
+      showsVerticalScrollIndicator
+    >
+      {options.map((item: any) => (
+        <Pressable
+          key={item.value}
+          onPress={() => {
+            onChange(item.value);
+            setOpen(false);
+          }}
           style={{
-            borderWidth: 1,
-            borderColor: theme.colors.border,
-            marginTop: 4,
-            borderRadius: theme.radius.md,
-            backgroundColor: theme.colors.surface,
+            padding: theme.spacing.md,
           }}
         >
-          {options.map((item: any) => (
-            <Pressable
-              key={item.value}
-              onPress={() => {
-                onChange(item.value);
-                setOpen(false);
-              }}
-              style={{
-                padding: theme.spacing.md,
-              }}
-            >
-              <Text>{item.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
+          <Text>{item.label}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  </View>
+)}
 
       {/* Error */}
       {error && (

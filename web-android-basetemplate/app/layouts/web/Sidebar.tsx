@@ -1,4 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
 import { Animated, Text, TouchableOpacity } from 'react-native';
 
 export default function Sidebar({
@@ -9,6 +11,47 @@ export default function Sidebar({
   onClose,
   theme,
 }: any) {
+
+  const [user, setUser] = useState<any>(null);
+
+useEffect(() => {
+  const loadUser = async () => {
+    const storedUser = await AsyncStorage.getItem('user');
+
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  };
+
+  loadUser();
+}, []);
+
+const roleName =
+  user?.role?.role_name ||
+  user?.role_name ||
+  user?.role ||
+  '';
+
+  const canAccessMenu = (item: any) => {
+  if (roleName === 'Supervisor') return true;
+
+  if (roleName === 'Admin') {
+    return [
+      'Dashboard',
+      'Tournaments',
+      'Players',
+      'Officials',
+      'Matches',
+    ].includes(item.name);
+  }
+
+  if (roleName === 'Scorer') {
+    return item.name === 'Matches';
+  }
+
+  return false;
+};
+
   return (
     <Animated.View
       style={{
@@ -63,7 +106,7 @@ export default function Sidebar({
         </TouchableOpacity>
       ))} */}
 
-      {menu.map((item: any) => (
+      {menu.filter(canAccessMenu).map((item: any) => (
   <TouchableOpacity
     key={item.path}
     onPress={() => router.replace(item.path)}
@@ -84,7 +127,7 @@ export default function Sidebar({
       // size={s.iconSize}
       color={
         path === item.path
-          ? '#fff'
+          ? theme.colors.surface
           : theme.colors.textPrimary
       }
     />

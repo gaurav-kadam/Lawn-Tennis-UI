@@ -1,6 +1,7 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import { useTheme } from '@/theme/themeContext';
+
 import Card from '../ui/Card';
 import MatchActions from './MatchActions';
 
@@ -12,11 +13,17 @@ export default function MatchCardList({
 }: any) {
   const theme = useTheme();
 
+  const matchList = Array.isArray(matches)
+    ? matches
+    : Array.isArray(matches?.data)
+      ? matches.data
+      : [];
+
   return (
     <View style={{ gap: 14 }}>
-      {matches && matches.length > 0 ? (
-        matches.map((match: any) => (
-          <Card key={match.id} variant="elevated">
+      {matchList.length > 0 ? (
+        matchList.map((match: any, index: number) => (
+          <Card key={match.id || index} variant="elevated">
             <View style={{ padding: 16, gap: 12 }}>
               <Text
                 style={{
@@ -26,7 +33,7 @@ export default function MatchCardList({
                   fontFamily: theme.typography.fontFamily,
                 }}
               >
-                Match No: {match.match_no || '—'}
+                Match No: {index + 1}
               </Text>
 
               <View style={{ gap: 6 }}>
@@ -60,7 +67,7 @@ export default function MatchCardList({
               </View>
 
               <TouchableOpacity
-                onPress={() => onStartMatch(match)}
+                onPress={() => onStartMatch?.(match)}
                 style={{
                   backgroundColor: theme.colors.primary,
                   paddingVertical: 12,
@@ -91,9 +98,7 @@ export default function MatchCardList({
       ) : (
         <Card variant="elevated">
           <View style={{ padding: 20, alignItems: 'center' }}>
-            <Text style={styles.label(theme)}>
-              No matches found
-            </Text>
+            <Text style={styles.label(theme)}>No matches found</Text>
           </View>
         </Card>
       )}

@@ -1,13 +1,16 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Card from '../../components/ui/Card';
 import { useDashboard } from '../../hooks/usedashboard';
 import { useTheme } from '../../theme/themeContext';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Dashboard() {
   const theme = useTheme();
   const router = useRouter(); 
+  const { role } = useAuth();
+
   const { width: screenWidth } = useWindowDimensions();
   const isMobile = screenWidth < 768; 
 
@@ -21,6 +24,9 @@ export default function Dashboard() {
     { id: 'match', title: 'Match', ...stats.match, path: '/matches' },
   ];
 
+  if (role === 'Scorer') {
+    return <Redirect href="/matches" />;
+  }
   const handleCardPress = (path: string) => {
     if (router) {
       router.push(path as any);

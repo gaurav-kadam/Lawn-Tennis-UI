@@ -1,46 +1,33 @@
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/themeContext';
-
 import Button from '../ui/Button';
 
-export default function OfficialsHeader({
-  onEdit,
-}: any) {
+type Props = {
+  onEdit?: () => void;
+};
+
+export default function OfficialsHeader({ onEdit }: Props) {
   const theme = useTheme();
 
   return (
     <View
       style={{
-        marginBottom: 24,
-
+        marginBottom: 22,
         flexDirection: 'row',
-
         alignItems: 'center',
-
-        backgroundColor: '#FFFFFF',
-
+        backgroundColor: theme.colors.surface,
         borderWidth: 1,
-        borderColor: 'rgba(15,23,42,0.06)',
-
+        borderColor: theme.colors.border,
         padding: theme.spacing.md,
-
-        borderRadius: 18,
+        borderRadius: theme.spacing.md,
       }}
     >
-      <View
-        style={{
-          flex: 1,
-
-          justifyContent: 'center',
-        }}
-      >
+      <View style={{ flex: 1, justifyContent: 'center' }}>
         <Text
           style={{
             fontWeight: 'bold',
-
             color: theme.colors.textPrimary,
-
             fontSize: theme.typography.sizes.h2,
           }}
         >
@@ -50,25 +37,22 @@ export default function OfficialsHeader({
         <Text
           style={{
             color: theme.colors.textSecondary,
-
             marginTop: 4,
-
-            fontSize:
-              theme.typography.sizes.small,
+            fontSize: theme.typography.sizes.small,
           }}
         >
           Manage officials
         </Text>
       </View>
 
-      <View>
+      
         <Button
           title="+ New Official"
           variant="outline"
           size="sm"
-          onPress={() => onEdit(true)}
+          onPress={onEdit}
         />
-      </View>
+      
     </View>
   );
 }

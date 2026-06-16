@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,6 +14,7 @@ import PlayerHeader from '@/components/Players/PlayerHeader';
 import PlayerTable from '@/components/Players/PlayerTable';
 import CreatePlayerModal from '@/components/elements/AddPlayer';
 
+import { useAuth } from '@/context/AuthContext';
 import { usePlayers } from '@/hooks/useplayers';
 import playerService from '@/services/player/Player.services';
 import { useTheme } from '@/theme/themeContext';
@@ -23,7 +25,15 @@ const MODAL_Z_INDEX = 1000;
 
 export default function PlayersScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
+
+  const { role } = useAuth();
+
+  
+
+  const isScorer = role === 'Scorer';
+  const canCrud = role === 'Supervisor' || role === 'Admin';
 
   const isMobile = screenWidth < TABLET_BREAKPOINT;
 
@@ -31,6 +41,16 @@ export default function PlayersScreen() {
 
   const [openModal, setOpenModal] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<any>(null);
+
+  useEffect(() => {
+    if (isScorer) {
+      router.replace('/matches');
+    }
+  }, [isScorer, router]);
+
+  if (isScorer) {
+    return null;
+  }
 
   const handleSave = async (data: any) => {
     try {
@@ -87,6 +107,8 @@ export default function PlayersScreen() {
   };
 
   const openEditModal = (player: any) => {
+    if (!canCrud) return;
+
     setEditingPlayer({
       id: player.id,
       name: player.name,
@@ -116,32 +138,29 @@ export default function PlayersScreen() {
         <PlayerHeader onEdit={openCreateModal} />
 
         {loading && (
-          <ActivityIndicator
-            size="large"
-            color={theme.colors.primary}
-          />
+          <ActivityIndicator size="large" color={theme.colors.primary} />
         )}
 
         <View style={styles.contentWrapper(isMobile)}>
           {isMobile ? (
             <PlayerCardList
               players={players}
-              onEdit={openEditModal}
-              onDelete={handleDelete}
+              onEdit={canCrud ? openEditModal : undefined}
+              onDelete={canCrud ? handleDelete : undefined}
             />
           ) : (
             <View style={styles.tableWrapper}>
               <PlayerTable
                 players={players}
-                onEdit={openEditModal}
-                onDelete={handleDelete}
+                onEdit={canCrud ? openEditModal : undefined}
+                onDelete={canCrud ? handleDelete : undefined}
               />
             </View>
           )}
         </View>
       </ScrollView>
 
-      {openModal && (
+      {openModal && 
         <View style={styles.modalOverlay}>
           <CreatePlayerModal
             onSave={handleSave}
@@ -149,7 +168,7 @@ export default function PlayersScreen() {
             initialData={editingPlayer}
           />
         </View>
-      )}
+      }
     </View>
   );
 }

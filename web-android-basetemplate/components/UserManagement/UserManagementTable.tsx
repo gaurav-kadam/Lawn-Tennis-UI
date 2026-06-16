@@ -227,7 +227,7 @@ export default function UserManagementTable({
                                                     { flex: 1.2 },
                                                 ]}
                                             >
-                                                {t.end_date || '—'}
+                                                {t.role?.role_name || '—'}
                                             </Text>
 
                                             {/* IsActive */}
@@ -245,7 +245,7 @@ export default function UserManagementTable({
 
                                                         borderRadius: 999,
 
-                                                        backgroundColor: t.is_active
+                                                        backgroundColor: t.role?.is_active
                                                             ? '#ECFDF3'
                                                             : '#FEF2F2',
                                                     }}
@@ -256,7 +256,7 @@ export default function UserManagementTable({
 
                                                             fontWeight: '600',
 
-                                                            color: t.is_active
+                                                            color: t.role?.is_active
                                                                 ? '#16A34A'
                                                                 : '#DC2626',
 
@@ -264,9 +264,9 @@ export default function UserManagementTable({
                                                                 theme.typography.fontFamily,
                                                         }}
                                                     >
-                                                        {t.is_active === true
+                                                        {t.role?.is_active === true
                                                             ? 'Active'
-                                                            : t.is_active === false
+                                                            : t.role?.is_active === false
                                                                 ? 'Inactive'
                                                                 : '—'}
                                                     </Text>
@@ -305,7 +305,7 @@ export default function UserManagementTable({
                                                 {/* DELETE */}
                                                 <TouchableOpacity
                                                     onPress={() =>
-                                                        onDelete(t.id)
+                                                        onDelete(t)
                                                     }
                                                 >
                                                     <Trash2

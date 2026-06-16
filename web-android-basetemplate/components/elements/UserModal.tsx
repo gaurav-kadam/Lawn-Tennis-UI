@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getRoles } from '../../services/role/Role.services';
-import Select from '../ui/Select';
+import UserRoleSelect from './UserRoleSelect';
 
 import {
   Modal,
@@ -127,6 +127,11 @@ export default function UserModal({
     setEmail('');
 
     setPassword('');
+    setRoleId(
+      selectedUser?.role?.role_id
+        ? String(selectedUser.role.role_id)
+        : ''
+    );
 
     setError('');
 
@@ -144,6 +149,7 @@ export default function UserModal({
       if (
         !name ||
         !email ||
+        !roleId ||
         (!selectedUser && !password)
       ) {
 
@@ -160,6 +166,7 @@ export default function UserModal({
 
         name,
         email,
+        role_id: Number(roleId),
       };
 
       // only send password if entered
@@ -245,6 +252,8 @@ export default function UserModal({
             width: '100%',
 
             maxWidth: 500,
+            
+            maxHeight: '80%',
 
             padding:
               theme.spacing.xl,
@@ -330,15 +339,11 @@ export default function UserModal({
               error={error}
             />
 
-            <Select
-              label="User Type"
+            <UserRoleSelect
               value={roleId}
               onChange={setRoleId}
-              options={roles.map((role) => ({
-                label: role.role_name,
-                value: String(role.role_id),
-              }))}
-            />            
+              roles={roles}
+            />                        
 
             {/* ================= FOOTER ================= */}
 

@@ -6,8 +6,8 @@ import { useTheme } from '@/theme/themeContext';
 
 type Props = {
   players: any[];
-  onEdit: (player: any) => void;
-  onDelete: (id: any) => void;
+  onEdit?: (player: any) => void;
+  onDelete?: (id: any) => void;
 };
 
 export default function PlayerCardList({ players, onEdit, onDelete }: Props) {
@@ -35,11 +35,11 @@ export default function PlayerCardList({ players, onEdit, onDelete }: Props) {
             </Text>
 
             <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 18, marginTop: 12 }}>
-              <TouchableOpacity onPress={() => onEdit(player)}>
+              <TouchableOpacity onPress={() => onEdit?.(player)}>
                 <Text style={{ color: theme.colors.primary, fontWeight: 'bold', fontSize: 14, fontFamily: theme.typography.fontFamily }}>UPDATE</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={() => onDelete(player.id)}>
+              <TouchableOpacity onPress={() => onDelete?.(player.id)}>
                 <Text style={{ color: theme.colors.error, fontWeight: 'bold', fontSize: 14, fontFamily: theme.typography.fontFamily }}>DELETE</Text>
               </TouchableOpacity>
             </View>

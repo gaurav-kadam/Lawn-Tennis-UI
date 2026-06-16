@@ -99,7 +99,7 @@ export default function Login() {
 
     } catch (err: any) {
 
-      console.log(err?.response?.data);
+      console.log('LOGIN ERROR:', err);
 
       setError(
         err?.response?.data?.message ||

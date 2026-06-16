@@ -1,12 +1,6 @@
-import React, { useState } from 'react';
-import {
-    ScrollView,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
-
 import { Pencil, Trash2 } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { useTheme } from '@/theme/themeContext';
 import { tokens } from '@/theme/token';
@@ -15,18 +9,25 @@ const TABLE_MIN_WIDTH = 1050;
 const TABLE_MAX_HEIGHT = 500;
 const ACTION_WIDTH = 100;
 
+type Props = {
+  tournaments?: any[];
+  officials?: any[];
+  onEdit?: (official: any) => void;
+  onDelete?: (id: any) => void;
+};
+
 export default function OfficialsTable({
   tournaments,
   officials,
   onEdit,
   onDelete,
-}: any) {
+}: Props) {
   const theme = useTheme();
 
   const data = officials || tournaments || [];
+  const canShowActions = Boolean(onEdit || onDelete);
 
-  const [hoveredRow, setHoveredRow] =
-    useState<number | null>(null);
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
   const getFullName = (item: any) =>
     `${item.first_name || ''} ${item.last_name || ''}`.trim() || '—';
@@ -52,22 +53,18 @@ export default function OfficialsTable({
           </Text>
 
           <View style={styles.badgeColumn}>
-          <Text style={styles.headerText(theme)}>
-            Gender
-          </Text>
+            <Text style={styles.headerText(theme)}>Gender</Text>
           </View>
 
-        <View style={styles.badgeColumn}>
-        <Text style={styles.headerText(theme)}>
-            Is Active
-        </Text>
-        </View>
+          <View style={styles.badgeColumn}>
+            <Text style={styles.headerText(theme)}>Is Active</Text>
+          </View>
 
-        <View style={styles.actionColumn}>
-        <Text style={styles.headerText(theme)}>
-            Actions
-        </Text>
-        </View>
+          {canShowActions && (
+            <View style={styles.actionColumn}>
+              <Text style={styles.headerText(theme)}>Actions</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.scrollArea}>
@@ -133,23 +130,29 @@ export default function OfficialsTable({
                       </View>
                     </View>
 
-                    <View style={styles.actions}>
-                      <TouchableOpacity onPress={() => onEdit(item)}>
-                        <Pencil
-                          size={tokens.typography.sizes.body}
-                          color={theme.colors.primary}
-                          strokeWidth={tokens.layout.elevationMultiplier}
-                        />
-                      </TouchableOpacity>
+                    {canShowActions && (
+                      <View style={styles.actions}>
+                        {onEdit && (
+                          <TouchableOpacity onPress={() => onEdit(item)}>
+                            <Pencil
+                              size={tokens.typography.sizes.body}
+                              color={theme.colors.primary}
+                              strokeWidth={tokens.layout.elevationMultiplier}
+                            />
+                          </TouchableOpacity>
+                        )}
 
-                      <TouchableOpacity onPress={() => onDelete(item.id)}>
-                        <Trash2
-                          size={tokens.typography.sizes.body}
-                          color={theme.colors.error}
-                          strokeWidth={tokens.layout.elevationMultiplier}
-                        />
-                      </TouchableOpacity>
-                    </View>
+                        {onDelete && (
+                          <TouchableOpacity onPress={() => onDelete(item.id)}>
+                            <Trash2
+                              size={tokens.typography.sizes.body}
+                              color={theme.colors.error}
+                              strokeWidth={tokens.layout.elevationMultiplier}
+                            />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    )}
                   </View>
                 );
               })
@@ -237,16 +240,16 @@ const styles = {
   },
 
   badgeColumn: {
-  flex: 1,
-  alignItems: 'center' as const,
-  justifyContent: 'center' as const,
-    },
+    flex: 1,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
 
-    actionColumn: {
-  width: ACTION_WIDTH,
-  alignItems: 'center' as const,
-  justifyContent: 'center' as const,
-    },
+  actionColumn: {
+    width: ACTION_WIDTH,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
 
   actions: {
     width: ACTION_WIDTH,
@@ -319,5 +322,5 @@ const styles = {
     fontSize: tokens.typography.sizes.small,
     color: theme.colors.textSecondary,
     fontFamily: theme.typography.fontFamily,
- }),
+  }),
 };

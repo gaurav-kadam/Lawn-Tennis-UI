@@ -92,12 +92,10 @@ const getPersonRole = (item: any) =>
   item?.designation ||
   'Official';
 
-const playerOptions = players
-  .filter((player: any) => getPersonName(player))
-  .map((player: any) => ({
-    label: `${getPersonName(player)} (${player.category || 'No Category'})`,
-    value: getPersonName(player),
-  }));
+const playerOptions = players.map((player: any) => ({
+  label: `${player.name} (${player.player_code})`,
+  value: player.player_code,
+}));
 
 const officialOptions = officials
   .filter((official: any) => official?.id)
@@ -460,8 +458,8 @@ const tournamentOptions = tournaments
                   <Select
                     label="Red Player"
                     value={formData.redPlayer}
-                    onChange={(value: any) => update('redPlayer', value)}
                     options={playerOptions}
+                    onChange={(value: any) => update('redPlayer', value)}
                   />
 
                   {errors.redPlayer && (
@@ -477,8 +475,8 @@ const tournamentOptions = tournaments
                   <Select
                     label="Blue Player"
                     value={formData.bluePlayer}
-                    onChange={(value: any) => update('bluePlayer', value)}
                     options={playerOptions}
+                    onChange={(value: any) => update('bluePlayer', value)}
                   />
 
                   {errors.bluePlayer && (

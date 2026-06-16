@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
-import { ScrollView, Text, View, useWindowDimensions, TouchableOpacity, ActivityIndicator, Platform, Alert } from 'react-native';
-import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
+import TournamentCardList from '@/components/tournaments/TournamentCardList';
+import TournamentHeader from '@/components/tournaments/TournamentHeader';
+import TournamentTable from '@/components/tournaments/TournamentTable';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import AddTournamentModal from '../../components/elements/AddTournament';
 import { useTournaments } from '../../hooks/usetournaments';
 import tournamentService from '../../services/tournament/tournamment.service';
 import { useTheme } from '../../theme/themeContext';
-import TournamentCardList from '@/components/tournaments/TournamentCardList';
-import TournamentTable from '@/components/tournaments/TournamentTable';
-import TournamentHeader from '@/components/tournaments/TournamentHeader';
 
 export default function TournamentsScreen() {
   const theme = useTheme();
@@ -18,7 +18,31 @@ export default function TournamentsScreen() {
   const { tournaments, loading, error, reload } = useTournaments();
   const [openModal, setOpenModal] = useState(false);
   const [editingData, setEditingData] = useState<any>(null);
+  const [roleName, setRoleName] = useState('');
 
+  useEffect(() => {
+    const checkAccess = async () => {
+      const storedUser = await AsyncStorage.getItem('user');
+
+      if (!storedUser) return;
+
+      const user = JSON.parse(storedUser);
+
+      const role =
+        user?.role?.role_name ||
+        user?.role_name ||
+        user?.role ||
+        '';
+
+      setRoleName(role);
+
+      if (role === 'Scorer') {
+        router.replace('/matches');
+      }
+    };
+
+    checkAccess();
+  }, []);
   const handleSave = async (data: any) => {
     try {
       if (editingData) {
@@ -64,6 +88,10 @@ export default function TournamentsScreen() {
     setOpenModal(true);
   };
 
+  const canCrud =
+  roleName === 'Supervisor' ||
+  roleName === 'Admin';
+
   const closeModal = () => {
     setOpenModal(false);
     setEditingData(null);
@@ -81,10 +109,11 @@ export default function TournamentsScreen() {
             : theme.spacing.xl || 25,
         }}
       >
-        <TournamentHeader
-          onEdit={setOpenModal}
-
-        />
+        {canCrud && (
+          <TournamentHeader
+            onEdit={setOpenModal}
+          />
+        )}
 
 
         {loading && (
@@ -117,8 +146,8 @@ export default function TournamentsScreen() {
             isMobile ? (
               <TournamentCardList
                 tournaments={tournaments}
-                onEdit={openEditModal}
-                onDelete={handleDelete}
+                onEdit={canCrud ? openEditModal : undefined}
+                onDelete={canCrud ? handleDelete : undefined}
               />
             ) : (
               <View
@@ -130,8 +159,8 @@ export default function TournamentsScreen() {
               >
                 <TournamentTable
                   tournaments={tournaments}
-                  onEdit={openEditModal}
-                  onDelete={handleDelete}
+                  onEdit={canCrud ? openEditModal : undefined}
+                  onDelete={canCrud ? handleDelete : undefined}
                 />
               </View>
             )

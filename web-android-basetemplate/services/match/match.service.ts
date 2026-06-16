@@ -10,6 +10,10 @@ class MatchService {
     return ApiService.get(`/matches/${id}`);
   }
 
+  async getMatchByTournamentCode(tournamentCode: string) {
+    return ApiService.get(`/getMatchesByTcode/${tournamentCode}`);
+  }
+
  async createMatch(data: any) {
   return ApiService.post('/matches', data);
 }

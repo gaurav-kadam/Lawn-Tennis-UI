@@ -9,7 +9,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import CreateMatchModal from '../../components/elements/CreateMatchModal';
 
@@ -30,6 +31,14 @@ export default function MatchesScreen() {
   const { width: screenWidth } = useWindowDimensions();
   const isMobile = screenWidth < 768;
 
+  const params = useLocalSearchParams();
+
+  const tournamentId = params?.tournamentId ? String(params.tournamentId) : '';
+  const tournamentCode = params?.tournamentCode ? String(params.tournamentCode) : '';
+  const tournamentName = params?.tournamentName ? String(params.tournamentName) : '';
+
+  const hideCreateButton = params?.hideCreateButton === 'true';
+
   const { matches = [], loading, error, reload } = useMatches();
   const { players = [] } = usePlayers();
   const { officials = [] } = useOfficials();
@@ -37,57 +46,98 @@ export default function MatchesScreen() {
   const [openModal, setOpenModal] = useState(false);
   const [editingData, setEditingData] = useState<any>(null);
   const [tournaments, setTournaments] = useState<any[]>([]);
+  const [roleName, setRoleName] = useState('');
+  const [displayMatches, setDisplayMatches] = useState<any[]>([]);
 
   useEffect(() => {
-    fetchTournaments();
+    const loadRole = async () => {
+      const storedUser = await AsyncStorage.getItem('user');
+      if (!storedUser) return;
+
+      const user = JSON.parse(storedUser);
+
+      setRoleName(
+        user?.role?.role_name ||
+          user?.role_name ||
+          user?.role ||
+          ''
+      );
+    };
+
+    loadRole();
   }, []);
 
+  useEffect(() => {
+    if (tournamentCode) {
+      fetchMatchesByTournamentCode();
+    } else {
+      setDisplayMatches(matches);
+      fetchTournaments();
+    }
+  }, [tournamentCode, matches]);
+
   const fetchTournaments = async () => {
-  try {
-    const response = await tournamentService.getTournaments();
+    try {
+      const response = await tournamentService.getTournaments();
 
-    console.log('TOURNAMENT RESPONSE:', response);
+      setTournaments(
+        response?.data?.data ||
+          response?.data ||
+          []
+      );
+    } catch (error) {
+      console.log('Failed to fetch tournaments:', error);
+    }
+  };
 
-    setTournaments(
-      response?.data?.data ||
-      response?.data ||
-      []
-    );
-  } catch (error) {
-    console.log('Failed to fetch tournaments:', error);
-  }
-};
+  const fetchMatchesByTournamentCode = async () => {
+    try {
+      const response =
+        await matchService.getMatchByTournamentCode(tournamentCode);
+
+      setDisplayMatches(
+        response?.data?.data ||
+          response?.data ||
+          []
+      );
+    } catch (error) {
+      console.log('Failed to fetch matches:', error);
+    }
+  };
+
+  const refreshMatches = async () => {
+    if (tournamentCode) {
+      await fetchMatchesByTournamentCode();
+    } else {
+      await reload();
+    }
+  };
 
   const handleSave = async (formData: any) => {
-  console.log('FORM DATA TO SAVE:', formData);
+    try {
+      if (editingData) {
+        await matchService.updateMatch(editingData.id, formData);
+      } else {
+        await matchService.createMatch(formData);
+      }
 
-  try {
-    if (editingData) {
-      await matchService.updateMatch(editingData.id, formData);
-    } else {
-      await matchService.createMatch(formData);
+      await refreshMatches();
+      closeModal();
+    } catch (err: any) {
+      console.log('422 DETAILS:', err?.response?.data);
+      Alert.alert('Error', 'Failed to save match data.');
     }
-
-    await reload();
-    closeModal();
-  } catch (err: any) {
-    console.log('422 DETAILS:', err?.response?.data);
-    Alert.alert('Error', 'Failed to save match data.');
-  }
-};
+  };
 
   const handleStartMatch = (match: any) => {
     router.push({
       pathname: '/MatchScreen',
       params: {
         matchId: String(match.id),
-
         redPlayerName: match.red_player,
         bluePlayerName: match.blue_player,
-
         ageCategory: match.age_category,
         gender: match.gender,
-
         matchNo: match.match_no,
         courtNo: match.court_no,
       },
@@ -98,7 +148,7 @@ export default function MatchesScreen() {
     const performDelete = async () => {
       try {
         await matchService.deleteMatch(id);
-        await reload();
+        await refreshMatches();
       } catch (err) {
         if (Platform.OS === 'web') {
           alert('Failed to delete match.');
@@ -129,7 +179,15 @@ export default function MatchesScreen() {
   };
 
   const openCreateModal = () => {
-    setEditingData(null);
+    setEditingData(
+      tournamentId
+        ? {
+            tournament_id: tournamentId,
+            tournament_code: tournamentCode,
+          }
+        : null
+    );
+
     setOpenModal(true);
   };
 
@@ -137,7 +195,10 @@ export default function MatchesScreen() {
     const formattedData = {
       id: match.id,
 
-      tournament_id: match.tournament_code,
+      tournament_id:
+        match.tournament_id ||
+        match.tournament_code ||
+        tournamentId,
 
       matchDate: match.match_date,
       matchTime: match.match_time,
@@ -163,7 +224,15 @@ export default function MatchesScreen() {
     setOpenModal(false);
     setEditingData(null);
   };
-console.log('TOURNAMENTS:', tournaments);
+
+  const canCrud =
+    roleName === 'Supervisor' ||
+    roleName === 'Admin';
+
+  const canStartScoring =
+    roleName === 'Supervisor' ||
+    roleName === 'Scorer';
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScrollView
@@ -175,9 +244,35 @@ console.log('TOURNAMENTS:', tournaments);
             : theme.spacing.xl || 25,
         }}
       >
+        {canCrud && !hideCreateButton && (
         <MatchesHeader onEdit={openCreateModal} />
+      )}
 
-        {loading && (
+        {tournamentCode ? (
+          <View
+            style={{
+              marginBottom: theme.spacing.md,
+              padding: theme.spacing.md,
+              backgroundColor: theme.colors.surface,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radius.md,
+            }}
+          >
+            <Text
+              style={{
+                color: theme.colors.textPrimary,
+                fontWeight: '700',
+                fontSize: theme.typography.sizes.body,
+                fontFamily: theme.typography.fontFamily,
+              }}
+            >
+              Showing matches for: {tournamentName || tournamentCode}
+            </Text>
+          </View>
+        ) : null}
+
+        {loading && !tournamentCode && (
           <ActivityIndicator
             size="large"
             color={theme.colors.primary}
@@ -196,32 +291,23 @@ console.log('TOURNAMENTS:', tournaments);
           </Text>
         ) : null}
 
-        <View
-          style={{
-            flex: 1,
-            minHeight: isMobile ? 'auto' : 0,
-          }}
-        >
+        <View style={{ flex: 1, minHeight: isMobile ? 'auto' : 0 }}>
           {isMobile ? (
             <MatchCardList
-              matches={matches}
-              onEdit={openEditModal}
-              onDelete={handleDelete}
-              onStartMatch={handleStartMatch}
+              matches={displayMatches}
+              onEdit={canCrud ? openEditModal : undefined}
+              onDelete={canCrud ? handleDelete : undefined}
+              onStartMatch={canStartScoring ? handleStartMatch : undefined}
             />
           ) : (
-            <View
-              style={{
-                flex: 1,
-                overflow: 'hidden',
-              }}
-            >
+            <View style={{ flex: 1, overflow: 'hidden' }}>
               <MatchTable
-                matches={matches}
+                matches={displayMatches}
                 officials={officials}
-                onEdit={openEditModal}
-                onDelete={handleDelete}
-                onStartMatch={handleStartMatch}
+                players={players}
+                onEdit={canCrud ? openEditModal : undefined}
+                onDelete={canCrud ? handleDelete : undefined}
+                onStartMatch={canStartScoring ? handleStartMatch : undefined}
               />
             </View>
           )}
