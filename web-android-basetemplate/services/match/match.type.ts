@@ -1,17 +1,18 @@
 export interface Match {
   id?: number;
+
   match_date: string;
   match_time: string;
   court_no: string;
   match_no: string;
-  section: string;
+
+  age_category: string;
   gender: string;
-  group_pool: string;
-  team_a: string;
-  team_b: string;
+
+  red_player: string;
+  blue_player: string;
+
   digital_scorer: string;
-  referee: string;
-  umpire_1: string;
-  umpire_2?: string;
-  time_keeper?: string;
+  referee_1: string;
+  referee_2: string;
 }

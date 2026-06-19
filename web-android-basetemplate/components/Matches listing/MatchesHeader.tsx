@@ -12,20 +12,20 @@ export default function MatchesHeader({
   return (
     <View
       style={{
-        marginBottom: 24,
+        marginBottom: 22,
 
         flexDirection: 'row',
 
         alignItems: 'center',
 
-        backgroundColor: '#FFFFFF',
+        backgroundColor: theme.colors.surface,
 
         borderWidth: 1,
-        borderColor: 'rgba(15,23,42,0.06)',
+        borderColor: theme.colors.border,
 
         padding: theme.spacing.md,
 
-        borderRadius: 18,
+        borderRadius: theme.spacing.md,
       }}
     >
       <View
@@ -41,7 +41,7 @@ export default function MatchesHeader({
 
             color: theme.colors.textPrimary,
 
-            fontSize: theme.typography.h2,
+            fontSize: theme.typography.sizes.h3,
           }}
         >
           Matches
@@ -54,7 +54,7 @@ export default function MatchesHeader({
             marginTop: 4,
 
             fontSize:
-              theme.typography.small,
+              theme.typography.sizes.small,
           }}
         >
           Manage matches

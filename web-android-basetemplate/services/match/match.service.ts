@@ -10,15 +10,17 @@ class MatchService {
     return ApiService.get(`/matches/${id}`);
   }
 
-  async createMatch(data: any) {
-    const payload = this.mapToBackend(data);
-    return ApiService.post('/matches', payload);
+  async getMatchByTournamentCode(tournamentCode: string) {
+    return ApiService.get(`/getMatchesByTcode/${tournamentCode}`);
   }
 
+ async createMatch(data: any) {
+  return ApiService.post('/matches', data);
+}
+
   async updateMatch(id: number, data: any) {
-    const payload = this.mapToBackend(data);
-    return ApiService.put(`/matches/${id}`, payload);
-  }
+  return ApiService.put(`/matches/${id}`, data);
+}
 
   async deleteMatch(id: number) {
     return ApiService.delete(`/matches/${id}`);
@@ -29,21 +31,21 @@ class MatchService {
    * to backend snake_case (for FastAPI/MySQL)
    */
   private mapToBackend(data: any) {
-    return {
-      match_date: data.matchDate,
-      match_time: data.matchTime,
-      court_no: data.courtNo,
-      match_no: data.matchNo,
-      section: data.section,
-      gender: data.gender,
-      group_pool: data.group,
-      team_a: data.teamA,
-      team_b: data.teamB,
-      digital_scorer: data.digitalScorer,
-      referee: data.referee,
-      umpire_1: data.umpire1,
-      umpire_2: data.umpire2 || "",
-      time_keeper: data.timeKeeper || ""
+  return {
+    match_date: data.matchDate,
+    match_time: data.matchTime,
+    court_no: data.courtNo,
+    match_no: data.matchNo,
+
+    age_category: data.ageCategory,
+    gender: data.gender,
+
+    red_player: data.redPlayer,
+    blue_player: data.bluePlayer,
+
+    digital_scorer: data.digitalScorer,
+    referee_1: data.referee1,
+    referee_2: data.referee2,
     };
   }
 }

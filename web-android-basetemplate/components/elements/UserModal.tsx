@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { getRoles } from '../../services/role/Role.services';
+import UserRoleSelect from './UserRoleSelect';
 
 import {
   Modal,
@@ -13,6 +15,12 @@ import Input from '../ui/Input';
 import UserService from '../../services/users/user.Service';
 
 import { useTheme } from '../../theme/themeContext';
+
+type Role = {
+  role_id: number;
+  role_name: string;
+  is_active: boolean;
+};
 
 export default function UserModal({
   visible,
@@ -38,6 +46,12 @@ export default function UserModal({
   const [error, setError] =
     useState('');
 
+  const [roles, setRoles] =
+    useState<Role[]>([]);
+
+  const [roleId, setRoleId] =
+    useState('');
+
   // ================= PREFILL =================
 
   useEffect(() => {
@@ -61,6 +75,49 @@ export default function UserModal({
 
   }, [selectedUser]);
 
+  useEffect(() => {
+
+  const loadRoles = async () => {
+
+    try {
+
+        const data = await getRoles();
+
+      console.log('ROLES DATA:', data);
+      console.log('ROLES LENGTH:', data?.length);
+      if (Array.isArray(data)) {
+
+        setRoles(
+          data.filter(
+            (role: Role) =>
+              role.is_active
+          )
+        );
+
+      } else {
+
+        console.log(
+          'Roles is not array:',
+          data
+        );
+}
+
+    } catch (err) {
+
+      console.log(
+        'Roles fetch error:',
+        err
+      );
+    }
+  };
+
+  if (visible) {
+
+    loadRoles();
+  }
+
+}, [visible]);
+
   // ================= RESET =================
 
   const resetForm = () => {
@@ -70,8 +127,15 @@ export default function UserModal({
     setEmail('');
 
     setPassword('');
+    setRoleId(
+      selectedUser?.role?.role_id
+        ? String(selectedUser.role.role_id)
+        : ''
+    );
 
     setError('');
+
+    setRoleId('');
   };
 
   // ================= SUBMIT =================
@@ -85,6 +149,7 @@ export default function UserModal({
       if (
         !name ||
         !email ||
+        !roleId ||
         (!selectedUser && !password)
       ) {
 
@@ -101,6 +166,7 @@ export default function UserModal({
 
         name,
         email,
+        role_id: Number(roleId),
       };
 
       // only send password if entered
@@ -186,6 +252,8 @@ export default function UserModal({
             width: '100%',
 
             maxWidth: 500,
+            
+            maxHeight: '80%',
 
             padding:
               theme.spacing.xl,
@@ -206,7 +274,7 @@ export default function UserModal({
               style={{
 
                 fontSize:
-                  theme.typography.h2,
+                  theme.typography.sizes.h2,
 
                 fontWeight: '800',
 
@@ -270,6 +338,12 @@ export default function UserModal({
               onChangeText={setPassword}
               error={error}
             />
+
+            <UserRoleSelect
+              value={roleId}
+              onChange={setRoleId}
+              roles={roles}
+            />                        
 
             {/* ================= FOOTER ================= */}
 

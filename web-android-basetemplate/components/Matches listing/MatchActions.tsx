@@ -1,12 +1,21 @@
 import { Text, TouchableOpacity, View } from 'react-native';
+
 import { useTheme } from '@/theme/themeContext';
 
+type Props = {
+  match: any;
+  onEdit: (match: any) => void;
+  onDelete: (id: any) => void;
+};
+
 export default function MatchActions({
-  tournament,
+  match,
   onEdit,
   onDelete,
-}: any) {
+}: Props) {
   const theme = useTheme();
+
+  if (!match) return null;
 
   return (
     <View
@@ -16,7 +25,7 @@ export default function MatchActions({
         alignItems: 'center',
       }}
     >
-      <TouchableOpacity onPress={() => onEdit(tournament)}>
+      <TouchableOpacity onPress={() => onEdit(match)}>
         <Text
           style={{
             color: theme.colors.primary,
@@ -29,7 +38,7 @@ export default function MatchActions({
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => onDelete(tournament.id)}>
+      <TouchableOpacity onPress={() => onDelete(match.id)}>
         <Text
           style={{
             color: theme.colors.error,

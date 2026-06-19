@@ -1,486 +1,326 @@
+import { Pencil, Trash2 } from 'lucide-react-native';
 import React, { useState } from 'react';
-
-import {
-    ScrollView,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
-
-import {
-    Pencil,
-    Trash2,
-} from 'lucide-react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { useTheme } from '@/theme/themeContext';
+import { tokens } from '@/theme/token';
+
+const TABLE_MIN_WIDTH = 1050;
+const TABLE_MAX_HEIGHT = 500;
+const ACTION_WIDTH = 100;
+
+type Props = {
+  tournaments?: any[];
+  officials?: any[];
+  onEdit?: (official: any) => void;
+  onDelete?: (id: any) => void;
+};
 
 export default function OfficialsTable({
-    tournaments,
-    onEdit,
-    onDelete,
-}: any) {
-    const theme = useTheme();
-
-    const [hoveredRow, setHoveredRow] =
-        useState<number | null>(null);
-
-    return (
-        <View
-            style={{
-                width: '100%',
-                alignSelf: 'center',
-            }}
-        >
-            <View
-                style={{
-                    flex: 1,
-
-                    minWidth: 1050,
-
-                    backgroundColor: '#FFFFFF',
-
-                    borderRadius: 18,
-
-                    overflow: 'hidden',
-
-                    borderWidth: 1,
-                    borderColor: 'rgba(15,23,42,0.06)',
-
-                    shadowColor: '#0F172A',
-                    shadowOpacity: 0.04,
-                    shadowRadius: 16,
-                    shadowOffset: {
-                        width: 0,
-                        height: 4,
-                    },
-
-                    elevation: 2,
-                }}
-            >
-                {/* FIXED HEADER */}
-                <View
-                    style={{
-                        flexDirection: 'row',
-
-                        alignItems: 'center',
-
-                        paddingVertical: 16,
-                        paddingHorizontal: 22,
-
-                        backgroundColor: '#FAFBFC',
-
-                        borderBottomWidth: 1,
-                        borderBottomColor:
-                            'rgba(15,23,42,0.06)',
-                    }}
-                >
-                    <Text
-                        style={[
-                            styles.headerText(theme),
-                            { flex: 2.3 },
-                        ]}
-                    >
-                        Name
-                    </Text>
-
-                    <Text
-                        style={[
-                            styles.headerText(theme),
-                            { flex: 1.2 },
-                        ]}
-                    >
-                        Email
-                    </Text>
-
-                    <Text
-                        style={[
-                            styles.headerText(theme),
-                            { flex: 1.2 },
-                        ]}
-                    >
-                        Phone Number
-                    </Text>
-
-                    <Text
-                        style={[
-                            styles.headerText(theme),
-                            { flex: 1 },
-                        ]}
-                    >
-                        State
-                    </Text>
-
-                    <Text
-                        style={[
-                            styles.headerText(theme),
-                            { flex: 1 },
-                        ]}
-                    >
-                        Gender
-                    </Text>
-
-                    <Text
-                        style={[
-                            styles.headerText(theme),
-                            { flex: 1 },
-                        ]}
-                    >
-                        Is Active
-                    </Text>
-
-                    <Text
-                        style={[
-                            styles.headerText(theme),
-                            { width: 100 },
-                        ]}
-                    >
-                        Actions
-                    </Text>
-                </View>
-
-                {/* SCROLLABLE BODY */}
-                <View
-                    style={{
-                        maxHeight: 500,
-                    }}
-                >
-                    <ScrollView
-                        showsVerticalScrollIndicator={false}
-                    >
-                        {tournaments.length > 0 ? (
-                            tournaments.map(
-                                (
-                                    t: any,
-                                    index: number
-                                ) => {
-                                    const isHovered =
-                                        hoveredRow === t.id;
-
-                                    return (
-                                        <View
-                                            key={t.id}
-                                            onMouseEnter={() =>
-                                                setHoveredRow(t.id)
-                                            }
-                                            onMouseLeave={() =>
-                                                setHoveredRow(null)
-                                            }
-                                            style={{
-                                                flexDirection: 'row',
-
-                                                alignItems: 'center',
-
-                                                paddingVertical: 14,
-                                                paddingHorizontal: 22,
-
-                                                borderBottomWidth:
-                                                    index !==
-                                                        tournaments.length -
-                                                        1
-                                                        ? 1
-                                                        : 0,
-
-                                                borderBottomColor:
-                                                    'rgba(15,23,42,0.05)',
-
-                                                backgroundColor:
-                                                    isHovered
-                                                        ? '#F8FAFC'
-                                                        : '#FFFFFF',
-
-                                                transitionDuration:
-                                                    '120ms',
-                                            }}
-                                        >
-                                            {/* Name */}
-                                            <View
-                                                style={{
-                                                    flex: 2.3,
-
-                                                    flexDirection: 'row',
-
-                                                    alignItems: 'center',
-
-                                                    gap: 10,
-                                                }}
-                                            >
-                                                
-
-                                                <Text
-                                                    numberOfLines={1}
-                                                    style={{
-                                                        fontSize: 14,
-
-                                                        fontWeight: '700',
-
-                                                        color:
-                                                            '#0F172A',
-
-                                                        fontFamily:
-                                                            theme.typography
-                                                                .fontFamily,
-                                                    }}
-                                                >
-                                                    {t.first_name + '' + t.last_name  }
-                                                </Text>
-                                            </View>
-
-                                            {/* Email */}
-                                            <Text
-                                                style={[
-                                                    styles.cellText(
-                                                        theme
-                                                    ),
-                                                    { flex: 1.2 },
-                                                ]}
-                                            >
-                                                {t.email || '—'}
-                                            </Text>
-
-                                            {/* Phone Number */}
-                                            <Text
-                                                style={[
-                                                    styles.cellText(
-                                                        theme
-                                                    ),
-                                                    { flex: 1.2 },
-                                                ]}
-                                            >
-                                                {t.phone_no || '—'}
-                                            </Text>
-
-
-
-                                            {/* State */}
-                                            <View
-                                                style={{
-                                                    flex: 1,
-                                                }}
-                                            >
-                                                <View
-                                                    style={{
-                                                        alignSelf:
-                                                            'flex-start',
-
-                                                        paddingHorizontal: 10,
-                                                        paddingVertical: 5,
-
-
-                                                    }}
-                                                >
-                                                    <Text
-                                                        style={{
-                                                            fontSize: 12,
-
-                                                            fontWeight:
-                                                                '600',
-
-                                                            color:
-                                                                '#334155',
-
-                                                            fontFamily:
-                                                                theme
-                                                                    .typography
-                                                                    .fontFamily,
-                                                        }}
-                                                    >
-                                                        {t.state ||
-                                                            '—'}
-                                                    </Text>
-                                                </View>
-                                            </View>
-
-
-                                            {/* GENDER */}
-                                            <View
-                                                style={{
-                                                    flex: 1,
-                                                }}
-                                            >
-                                                <View
-                                                    style={{
-                                                        alignSelf:
-                                                            'flex-start',
-
-                                                        paddingHorizontal: 10,
-                                                        paddingVertical: 5,
-
-                                                        borderRadius: 999,
-
-                                                        backgroundColor:
-                                                            '#EEF2FF',
-                                                    }}
-                                                >
-                                                    <Text
-                                                        style={{
-                                                            fontSize: 12,
-
-                                                            fontWeight:
-                                                                '600',
-
-                                                            color:
-                                                                '#4F46E5',
-
-                                                            fontFamily:
-                                                                theme
-                                                                    .typography
-                                                                    .fontFamily,
-                                                        }}
-                                                    >
-                                                        {t.gender ||
-                                                            '—'}
-                                                    </Text>
-                                                </View>
-                                            </View>
-
-                                            {/* IsActive */}
-                                            <View
-                                                style={{
-                                                    flex: 1,
-                                                }}
-                                            >
-                                                <View
-                                                    style={{
-                                                        alignSelf: 'flex-start',
-
-                                                        paddingHorizontal: 10,
-                                                        paddingVertical: 5,
-
-                                                        borderRadius: 999,
-
-                                                        backgroundColor: t.is_active
-                                                            ? '#ECFDF3'
-                                                            : '#FEF2F2',
-                                                    }}
-                                                >
-                                                    <Text
-                                                        style={{
-                                                            fontSize: 12,
-
-                                                            fontWeight: '600',
-
-                                                            color: t.is_active
-                                                                ? '#16A34A'
-                                                                : '#DC2626',
-
-                                                            fontFamily:
-                                                                theme.typography.fontFamily,
-                                                        }}
-                                                    >
-                                                        {t.is_active === true
-                                                            ? 'Active'
-                                                            : t.is_active === false
-                                                                ? 'Inactive'
-                                                                : '—'}
-                                                    </Text>
-                                                </View>
-                                            </View>
-
-                                            {/* ACTIONS */}
-                                            <View
-                                                style={{
-                                                    width: 100,
-
-                                                    flexDirection:
-                                                        'row',
-
-                                                    alignItems:
-                                                        'center',
-
-                                                    gap: 14,
-                                                }}
-                                            >
-                                                {/* UPDATE */}
-                                                <TouchableOpacity
-                                                    onPress={() =>
-                                                        onEdit(t)
-                                                    }
-                                                >
-                                                    <Pencil
-                                                        size={16}
-                                                        color="#4F46E5"
-                                                        strokeWidth={
-                                                            2.3
-                                                        }
-                                                    />
-                                                </TouchableOpacity>
-
-                                                {/* DELETE */}
-                                                <TouchableOpacity
-                                                    onPress={() =>
-                                                        onDelete(t.id)
-                                                    }
-                                                >
-                                                    <Trash2
-                                                        size={16}
-                                                        color="#EF4444"
-                                                        strokeWidth={
-                                                            2.3
-                                                        }
-                                                    />
-                                                </TouchableOpacity>
-                                            </View>
-                                        </View>
-                                    );
-                                }
-                            )
-                        ) : (
-                            <View
-                                style={{
-                                    paddingVertical: 70,
-
-                                    alignItems: 'center',
-                                    justifyContent:
-                                        'center',
-                                }}
-                            >
-                                <Text
-                                    style={{
-                                        fontSize: 14,
-
-                                        color: '#64748B',
-
-                                        fontFamily:
-                                            theme.typography
-                                                .fontFamily,
-                                    }}
-                                >
-                                    No tournaments found
-                                </Text>
-                            </View>
-                        )}
-                    </ScrollView>
-                </View>
+  tournaments,
+  officials,
+  onEdit,
+  onDelete,
+}: Props) {
+  const theme = useTheme();
+
+  const data = officials || tournaments || [];
+  const canShowActions = Boolean(onEdit || onDelete);
+
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+
+  const getFullName = (item: any) =>
+    `${item.first_name || ''} ${item.last_name || ''}`.trim() || '—';
+
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.card(theme)}>
+        <View style={styles.headerRow(theme)}>
+          <Text style={[styles.headerText(theme), styles.nameColumn]}>
+            Name
+          </Text>
+
+          <Text style={[styles.headerText(theme), styles.emailColumn]}>
+            Email
+          </Text>
+
+          <Text style={[styles.headerText(theme), styles.phoneColumn]}>
+            Phone Number
+          </Text>
+
+          <Text style={[styles.headerText(theme), styles.stateColumn]}>
+            State
+          </Text>
+
+          <View style={styles.badgeColumn}>
+            <Text style={styles.headerText(theme)}>Gender</Text>
+          </View>
+
+          <View style={styles.badgeColumn}>
+            <Text style={styles.headerText(theme)}>Is Active</Text>
+          </View>
+
+          {canShowActions && (
+            <View style={styles.actionColumn}>
+              <Text style={styles.headerText(theme)}>Actions</Text>
             </View>
+          )}
         </View>
-    );
+
+        <View style={styles.scrollArea}>
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {data.length > 0 ? (
+              data.map((item: any, index: number) => {
+                const isHovered = hoveredRow === item.id;
+
+                return (
+                  <View
+                    key={item.id}
+                    // @ts-ignore web hover only
+                    onMouseEnter={() => setHoveredRow(item.id)}
+                    // @ts-ignore web hover only
+                    onMouseLeave={() => setHoveredRow(null)}
+                    style={styles.row(theme, isHovered, index, data.length)}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.nameText(theme), styles.nameColumn]}
+                    >
+                      {getFullName(item)}
+                    </Text>
+
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.cellText(theme), styles.emailColumn]}
+                    >
+                      {item.email || '—'}
+                    </Text>
+
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.cellText(theme), styles.phoneColumn]}
+                    >
+                      {item.phone_no || '—'}
+                    </Text>
+
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.cellText(theme), styles.stateColumn]}
+                    >
+                      {item.state || '—'}
+                    </Text>
+
+                    <View style={styles.badgeColumn}>
+                      <View style={styles.genderBadge(theme)}>
+                        <Text style={styles.genderText(theme)}>
+                          {item.gender || '—'}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.badgeColumn}>
+                      <View style={styles.statusBadge(item.is_active)}>
+                        <Text style={styles.statusText(item.is_active)}>
+                          {item.is_active === true
+                            ? 'Active'
+                            : item.is_active === false
+                              ? 'Inactive'
+                              : '—'}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {canShowActions && (
+                      <View style={styles.actions}>
+                        {onEdit && (
+                          <TouchableOpacity onPress={() => onEdit(item)}>
+                            <Pencil
+                              size={tokens.typography.sizes.body}
+                              color={theme.colors.primary}
+                              strokeWidth={tokens.layout.elevationMultiplier}
+                            />
+                          </TouchableOpacity>
+                        )}
+
+                        {onDelete && (
+                          <TouchableOpacity onPress={() => onDelete(item.id)}>
+                            <Trash2
+                              size={tokens.typography.sizes.body}
+                              color={theme.colors.error}
+                              strokeWidth={tokens.layout.elevationMultiplier}
+                            />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    )}
+                  </View>
+                );
+              })
+            ) : (
+              <View style={styles.emptyWrapper}>
+                <Text style={styles.emptyText(theme)}>
+                  No officials found
+                </Text>
+              </View>
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </View>
+  );
 }
 
 const styles = {
-    headerText: (theme: any) => ({
-        fontSize: 11,
+  wrapper: {
+    width: '100%' as const,
+    alignSelf: 'center' as const,
+  },
 
-        fontWeight: '700' as const,
+  card: (theme: any) => ({
+    flex: tokens.layout.flexFull,
+    minWidth: TABLE_MIN_WIDTH,
+    backgroundColor: theme.colors.surface,
+    borderRadius: tokens.radius.lg,
+    overflow: 'hidden' as const,
+    borderWidth: tokens.layout.dividerHeight,
+    borderColor: theme.colors.border,
+    ...tokens.shadow.light,
+  }),
 
-        textTransform:
-            'uppercase' as const,
+  headerRow: (theme: any) => ({
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    paddingVertical: tokens.spacing.md,
+    paddingHorizontal: tokens.spacing.lg,
+    backgroundColor: theme.colors.secondary,
+    borderBottomWidth: tokens.layout.dividerHeight,
+    borderBottomColor: theme.colors.border,
+  }),
 
-        letterSpacing: 1.2,
+  row: (
+    theme: any,
+    isHovered: boolean,
+    index: number,
+    total: number
+  ) => ({
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    paddingVertical: tokens.spacing.sm + tokens.spacing.xs,
+    paddingHorizontal: tokens.spacing.lg,
+    borderBottomWidth:
+      index !== total - 1 ? tokens.layout.dividerHeight : 0,
+    borderBottomColor: theme.colors.border,
+    backgroundColor: isHovered
+      ? theme.colors.background
+      : theme.colors.surface,
+  }),
 
-        color: '#64748B',
+  scrollArea: {
+    maxHeight: TABLE_MAX_HEIGHT,
+  },
 
-        fontFamily:
-            theme.typography.fontFamily,
-    }),
+  nameColumn: {
+    flex: 1.6,
+    textAlign: 'left' as const,
+  },
 
-    cellText: (theme: any) => ({
-        fontSize: 13,
+  emailColumn: {
+    flex: 2,
+    textAlign: 'center' as const,
+  },
 
-        color: '#0F172A',
+  phoneColumn: {
+    flex: 1.3,
+    textAlign: 'center' as const,
+  },
 
-        fontWeight: '500' as const,
+  stateColumn: {
+    flex: 1.2,
+    textAlign: 'center' as const,
+  },
 
-        fontFamily:
-            theme.typography.fontFamily,
-    }),
+  badgeColumn: {
+    flex: 1,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+
+  actionColumn: {
+    width: ACTION_WIDTH,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+
+  actions: {
+    width: ACTION_WIDTH,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: tokens.spacing.md,
+  },
+
+  headerText: (theme: any) => ({
+    fontSize: tokens.typography.sizes.cooldownTimer,
+    fontWeight: tokens.typography.weights.bold as any,
+    textTransform: 'uppercase' as const,
+    letterSpacing: 1.2,
+    color: theme.colors.textSecondary,
+    fontFamily: theme.typography.fontFamily,
+  }),
+
+  nameText: (theme: any) => ({
+    fontSize: tokens.typography.sizes.small,
+    fontWeight: tokens.typography.weights.bold as any,
+    color: theme.colors.textPrimary,
+    fontFamily: theme.typography.fontFamily,
+  }),
+
+  cellText: (theme: any) => ({
+    fontSize: tokens.typography.sizes.tableText,
+    fontWeight: tokens.typography.weights.medium as any,
+    color: theme.colors.textPrimary,
+    fontFamily: theme.typography.fontFamily,
+  }),
+
+  genderBadge: (theme: any) => ({
+    paddingHorizontal: tokens.spacing.sm + tokens.spacing.xs / 2,
+    paddingVertical: tokens.spacing.xs,
+    borderRadius: tokens.radius.round,
+    backgroundColor: theme.colors.secondary,
+  }),
+
+  genderText: (theme: any) => ({
+    fontSize: tokens.typography.sizes.badge,
+    fontWeight: tokens.typography.weights.medium as any,
+    color: theme.colors.primary,
+    fontFamily: theme.typography.fontFamily,
+  }),
+
+  statusBadge: (isActive: boolean) => ({
+    paddingHorizontal: tokens.spacing.sm + tokens.spacing.xs / 2,
+    paddingVertical: tokens.spacing.xs,
+    borderRadius: tokens.radius.round,
+    backgroundColor: isActive
+      ? tokens.colors.actions.saveBg
+      : tokens.colors.actions.deleteBg,
+  }),
+
+  statusText: (isActive: boolean) => ({
+    fontSize: tokens.typography.sizes.badge,
+    fontWeight: tokens.typography.weights.medium as any,
+    color: isActive ? tokens.colors.success : tokens.colors.error,
+    fontFamily: tokens.typography.fontFamily,
+  }),
+
+  emptyWrapper: {
+    paddingVertical: tokens.spacing.xl * 2,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+
+  emptyText: (theme: any) => ({
+    fontSize: tokens.typography.sizes.small,
+    color: theme.colors.textSecondary,
+    fontFamily: theme.typography.fontFamily,
+  }),
 };

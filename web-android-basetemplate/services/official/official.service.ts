@@ -29,6 +29,7 @@ class OfficialService {
       gender: data.gender,
       state: data.state,
       city: data.city,
+      dob: data.dob
     };
   }
 }

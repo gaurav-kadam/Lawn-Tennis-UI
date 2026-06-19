@@ -6,29 +6,20 @@ from 'react-native-safe-area-context';
 import { ThemeProvider }
 from '../theme/themeContext';
 
-import { AuthProvider }
-from '../context/AuthContext';
+import { AuthProvider } from '../context/AuthContext';
 import { LoaderProvider } from '@/context/LoaderContext';
 
 export default function RootLayout() {
 
   return (
-
-    <ThemeProvider>
-
-      <SafeAreaProvider>
-          <LoaderProvider>
-
-
+  <ThemeProvider>
+    <SafeAreaProvider>
+      <LoaderProvider>
         <AuthProvider>
-
           <Slot />
-
         </AuthProvider>
-         </LoaderProvider>
-
-      </SafeAreaProvider>
-
-    </ThemeProvider>
-  );
+      </LoaderProvider>
+    </SafeAreaProvider>
+  </ThemeProvider>
+);
 }

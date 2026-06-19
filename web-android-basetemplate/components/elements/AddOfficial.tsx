@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { useTheme } from '../../theme/themeContext';
+import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Input from '../ui/Input';
-import Button from '../ui/Button';
 import RadioGroup from '../ui/RadioGroup';
-import { useTheme } from '../../theme/themeContext';
 
 export default function AddOfficialModal({ onClose, onSave, initialData }: any) {
   const theme = useTheme();
@@ -22,7 +22,8 @@ export default function AddOfficialModal({ onClose, onSave, initialData }: any) 
     phoneNo: initialData?.phoneNo || '', 
     gender: initialData?.gender || '', 
     state: initialData?.state || '', 
-    city: initialData?.city || ''
+    city: initialData?.city || '',
+    dob: initialData?.dob || ''
   });
 
   const update = (field: string, value: any) => {
@@ -45,7 +46,7 @@ export default function AddOfficialModal({ onClose, onSave, initialData }: any) 
     if (!formData.gender) newErrors.gender = "Gender is required";
     if (!formData.state.trim()) newErrors.state = "State is required";
     if (!formData.city.trim()) newErrors.city = "City is required";
-
+    if (!formData.dob.trim()) newErrors.dob = "Date of birth is required";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -106,6 +107,16 @@ export default function AddOfficialModal({ onClose, onSave, initialData }: any) 
               <View>
                 <Input label="Phone No" value={formData.phoneNo} keyboardType="numeric" onChangeText={(v: string) => update('phoneNo', v)} />
                 {errors.phoneNo && <Text style={errorTextStyle}>{errors.phoneNo}</Text>}
+              </View>
+
+              <View>
+                <Input
+                  label="Date of Birth"
+                  value={formData.dob}
+                  placeholder="YYYY-MM-DD"
+                  onChangeText={(v: string) => update('dob', v)}
+                />
+                {errors.dob && <Text style={errorTextStyle}>{errors.dob}</Text>}
               </View>
 
               <View style={{ flex: 1 }}>

@@ -1,25 +1,29 @@
 import { useEffect, useState } from 'react';
 
+
 import {
   ScrollView,
   useWindowDimensions,
   View,
 } from 'react-native';
 
-import UserModal from '../../components/elements/UserModal';
 import DeleteModal from '../../components/elements/DeleteModal';
+import UserModal from '../../components/elements/UserModal';
 
 import UserService from '../../services/users/user.Service';
 
 import { useTheme } from '../../theme/themeContext';
 
-import UserManagementHeader from '@/components/UserManagement/UserManagementHeader';
 import UserManagementCardList from '@/components/UserManagement/UserManagementCardList';
+import UserManagementHeader from '@/components/UserManagement/UserManagementHeader';
 import UserManagementTable from '@/components/UserManagement/UserManagementTable';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRouter } from 'expo-router';
 
 export default function UsersScreen() {
 
   const theme = useTheme();
+  const router = useRouter();
 
   const { width: screenWidth } =
     useWindowDimensions();
@@ -29,6 +33,8 @@ export default function UsersScreen() {
 
   const [users, setUsers] =
     useState<any[]>([]);
+
+    
 
   // ================= USER MODAL =================
 
@@ -45,9 +51,29 @@ export default function UsersScreen() {
 
   useEffect(() => {
 
-    loadUsers();
+  loadUsers();
 
-  }, []);
+  const checkAccess = async () => {
+    const storedUser =
+      await AsyncStorage.getItem('user');
+
+    if (!storedUser) return;
+
+    const user = JSON.parse(storedUser);
+
+    const role =
+      user?.role?.role_name ||
+      user?.role_name ||
+      user?.role;
+
+    if (role !== 'Supervisor') {
+      router.replace('/dashboard');
+    }
+  };
+
+  checkAccess();
+
+}, []);
 
   // ================= LOAD USERS =================
 
@@ -99,6 +125,8 @@ export default function UsersScreen() {
     item: any
   ) => {
 
+    console.log('DELETE ITEM FROM TABLE:', item);
+    
     setSelectedUser(item);
 
     setDeleteModal(true);

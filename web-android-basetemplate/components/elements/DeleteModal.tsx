@@ -1,7 +1,7 @@
 import {
-    Modal,
-    Text,
-    View,
+  Modal,
+  Text,
+  View,
 } from 'react-native';
 
 import Button from '../ui/Button';
@@ -20,6 +20,11 @@ export default function DeleteModal({
 
   const onDelete = async () => {
     try {
+      if (!selectedUser?.id) {
+        console.log('Delete selectedUser missing id:', selectedUser);
+        return;
+      }
+
       await UserService.deleteUser(selectedUser.id);
 
       reload();

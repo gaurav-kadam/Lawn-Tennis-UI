@@ -1,5 +1,5 @@
-import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/theme/themeContext';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 export default function UserManagementActions({
   tournament,
@@ -29,7 +29,7 @@ export default function UserManagementActions({
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => onDelete(tournament.id)}>
+      <TouchableOpacity onPress={() => onDelete(tournament)}>
         <Text
           style={{
             color: theme.colors.error,
