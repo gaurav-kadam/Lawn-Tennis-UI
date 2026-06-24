@@ -3,6 +3,7 @@ export const POINT_TYPES = [
   'DEFENDING',
   'PENALTY',
   'VICTORY',
+  'DISQUALIFICATION',
 ] as const;
 
 export type PointType = (typeof POINT_TYPES)[number];
@@ -37,15 +38,15 @@ export const SCORING_MOVES: Record<PointType, string[]> = {
   VICTORY: [
     'Fall / Chitt',
     'Technical Superiority',
-    'Disqualification',
   ],
+
+  DISQUALIFICATION: [],
 };
 
 export const SCORE_OPTIONS: number[] = [
   0,
   1,
   2,
-  3,
   4,
   5,
 ];

@@ -2,12 +2,11 @@ import React, { useState } from 'react';
 
 import {
   DimensionValue,
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
   useWindowDimensions,
-  View,
+  View
 } from 'react-native';
 
 import { useTheme } from '@/theme/themeContext';
@@ -15,9 +14,11 @@ import { tokens } from '@/theme/token';
 
 import Button from '../ui/Button';
 import Card from '../ui/Card';
+import DatePicker from '../ui/DatePicker';
 import Input from '../ui/Input';
 import RadioGroup from '../ui/RadioGroup';
 import Select from '../ui/Select';
+import TimePicker from '../ui/TimePicker';
 
 const TABLET_BREAKPOINT = 768;
 const MODAL_DESKTOP_WIDTH = 600;
@@ -58,6 +59,7 @@ export default function CreateMatchModal({
     matchTime: initialData?.matchTime || '',
     courtNo: initialData?.courtNo || '',
     matchNo: initialData?.matchNo || '',
+    weightCategory: initialData?.weight_category || '',
     ageCategory: initialData?.ageCategory || 'OPEN',
     gender: initialData?.gender || 'Men',
     redPlayer: initialData?.redPlayer || '',
@@ -162,6 +164,7 @@ const tournamentOptions = tournaments
       if (!formData.matchTime) stepErrors.matchTime = 'Required';
       if (!formData.courtNo) stepErrors.courtNo = 'Required';
       if (!formData.matchNo) stepErrors.matchNo = 'Required';
+      if (!formData.weightCategory) stepErrors.weightCategory = 'Required';
       if (!formData.ageCategory) {
         stepErrors.ageCategory = 'Select Age Category';
       }
@@ -226,7 +229,7 @@ const tournamentOptions = tournaments
       match_time: formData.matchTime,
       court_no: formData.courtNo,
       match_no: formData.matchNo,
-
+      weight_category: formData.weightCategory,
       age_category: formData.ageCategory,
       gender: formData.gender,
 
@@ -243,14 +246,38 @@ const tournamentOptions = tournaments
   }
 };
 
-  const webInputStyle = {
-    width: '100%',
-    padding: tokens.spacing.sm + tokens.spacing.xs,
-    borderRadius: tokens.radius.sm,
-    border: `${tokens.layout.dividerHeight}px solid ${theme.colors.border}`,
-    fontSize: tokens.typography.sizes.small,
-    boxSizing: 'border-box' as any,
+  const stringToDate = (value?: string) => {
+    if (!value) return undefined;
+
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? undefined : date;
   };
+
+  const dateToString = (date: Date) => {
+    return date.toISOString().split('T')[0];
+  };
+
+  const stringToTime = (value?: string) => {
+  if (!value) return undefined;
+
+  const [hours, minutes] = value.split(':');
+
+  const date = new Date();
+  date.setHours(Number(hours));
+  date.setMinutes(Number(minutes));
+  date.setSeconds(0);
+  date.setMilliseconds(0);
+
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
+const timeToString = (date: Date) => {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+
+  return `${hours}:${minutes}`;
+};
+
 
   return (
     <View style={styles.wrapper(cardWidth)}>
@@ -309,67 +336,34 @@ const tournamentOptions = tournaments
                     </Text>
                   )}
 
-                  <View style={styles.responsiveRow(isMobile)}>
+                  <View
+                    style={[
+                      styles.responsiveRow(isMobile),
+                      {
+                        zIndex: 999999,
+                        position: 'relative',
+                      },
+                    ]}
+                  >
                     <View style={styles.flexItem}>
-                      <Text style={styles.inputLabel(theme)}>Date</Text>
-
-                      {Platform.OS === 'web' ? (
-                        // @ts-ignore web only
-                        <input
-                          type="date"
-                          value={formData.matchDate}
-                          onChange={(e: any) =>
-                            update('matchDate', e.target.value)
-                          }
-                          style={webInputStyle}
-                        />
-                      ) : (
-                        <Input
-                          label="Date"
-                          placeholder="DD/MM/YYYY"
-                          value={formData.matchDate}
-                          onChangeText={(value: any) =>
-                            update('matchDate', value)
-                          }
-                        />
-                      )}
-
-                      {errors.matchDate && (
-                        <Text style={styles.errorText(theme)}>
-                          {errors.matchDate}
-                        </Text>
-                      )}
+                      <DatePicker
+                        label="Date"
+                        value={stringToDate(formData.matchDate)}
+                        error={errors.matchDate}
+                        onChange={(date) =>
+                          update('matchDate', dateToString(date))
+                        }
+                      />
                     </View>
 
                     <View style={styles.flexItem}>
-                      <Text style={styles.inputLabel(theme)}>Time</Text>
-
-                      {Platform.OS === 'web' ? (
-                        // @ts-ignore web only
-                        <input
-                          type="time"
-                          value={formData.matchTime}
-                          onChange={(e: any) =>
-                            update('matchTime', e.target.value)
-                          }
-                          style={webInputStyle}
-                        />
-                      ) : (
-                        <Input
-                          label="Time"
-                          placeholder="HH:MM"
-                          value={formData.matchTime}
-                          onChangeText={(value: any) =>
-                            update('matchTime', value)
-                          }
-                        />
-                      )}
-
-                      {errors.matchTime && (
-                        <Text style={styles.errorText(theme)}>
-                          {errors.matchTime}
-                        </Text>
-                      )}
+                      <TimePicker
+                        label="Time"
+                        value={formData.matchTime}
+                        onChange={(value) => update('matchTime', value)}
+                        placeholder="Select Time"
+                        error={errors.matchTime}
+                      />
                     </View>
                   </View>
 
@@ -408,6 +402,19 @@ const tournamentOptions = tournaments
                       )}
                     </View>
                   </View>
+
+                  <Input
+                    label="Weight Category"
+                    placeholder="e.g. 57 kg, 65 kg"
+                    value={formData.weightCategory}
+                    onChangeText={(value: any) => update('weightCategory', value)}
+                  />
+
+                  {errors.weightCategory && (
+                    <Text style={styles.errorText(theme)}>
+                      {errors.weightCategory}
+                    </Text>
+                  )}
 
                   <Select
                     label="Age Category"

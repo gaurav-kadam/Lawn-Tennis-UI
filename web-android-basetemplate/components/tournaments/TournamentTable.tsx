@@ -10,11 +10,13 @@ import {
 
 import {
   Eye,
-  Link,
+  Link as LucideLink, // Rename this
   Pencil,
   Trash2,
   X,
 } from 'lucide-react-native';
+
+import { Link } from 'expo-router'; // Add this
 
 import { useTheme } from '@/theme/themeContext';
 import { router } from 'expo-router';
@@ -259,18 +261,24 @@ export default function TournamentTable({
                           gap: theme.spacing.md,
                         }}
                       >
-                        <TouchableOpacity
-                          onPress={() => setSelectedTournament(t)}
+                        <Link 
+                          href={{
+                            pathname: '/(app)/tournamentDetails',
+                            params: { code: t.tournament_code }
+                          }} 
+                          asChild
                         >
-                          <Eye
-                            size={theme.typography.sizes.body}
-                            color={theme.colors.primary}
-                            strokeWidth={2.3}
-                          />
-                        </TouchableOpacity>
+                          <TouchableOpacity>
+                            <Eye
+                              size={theme.typography.sizes.body}
+                              color={theme.colors.primary}
+                              strokeWidth={2.3}
+                            />
+                          </TouchableOpacity>
+                        </Link>
 
                         <TouchableOpacity onPress={() => openMatches(t)}>
-                          <Link
+                          <LucideLink // Use the renamed icon here
                             size={theme.typography.sizes.body}
                             color={theme.colors.accent}
                             strokeWidth={2.3}

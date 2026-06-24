@@ -14,6 +14,10 @@ class MatchService {
     return ApiService.get(`/getMatchesByTcode/${tournamentCode}`);
   }
 
+  async completeMatch(id: number) {
+  return ApiService.put(`/matches/${id}/complete`, {});
+}
+
  async createMatch(data: any) {
   return ApiService.post('/matches', data);
 }
@@ -25,6 +29,11 @@ class MatchService {
   async deleteMatch(id: number) {
     return ApiService.delete(`/matches/${id}`);
   }
+
+  // to show the scores in matches table
+async getScoreSheetByMatchId(matchId: number) {
+  return ApiService.get(`/score-sheets/${matchId}`);
+}
 
   /**
    * Translates frontend camelCase (from CreateMatchModal) 

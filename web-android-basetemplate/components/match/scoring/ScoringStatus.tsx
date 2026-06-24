@@ -18,7 +18,7 @@ export default function ScoringStatus({
   return (
     <View
       style={{
-        padding: theme.spacing.md,
+        padding: theme.spacing.sm,
         borderWidth: 1,
         borderColor: theme.colors.border,
         borderRadius: theme.radius.md,

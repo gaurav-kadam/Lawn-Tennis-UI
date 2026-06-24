@@ -37,7 +37,7 @@ export default function Card({
         borderColor: v.borderColor,
         padding: theme.spacing.md,
         borderRadius: theme.radius.lg,
-        
+        overflow: 'visible',
         // Shadow (mobile)
         elevation: variant === 'elevated' ? (hovered ? 6 : 3) : 0,
 
@@ -48,14 +48,16 @@ export default function Card({
         shadowOffset: { width: 0, height: hovered ? 6 : 3 },
 
         // Web hover + press effect
-        transform: [
-          { scale: pressed ? 0.98 : hovered ? 1.01 : 1 },
-        ],
+        // transform: [
+        //   { scale: pressed ? 0.98 : hovered ? 1.01 : 1 },
+        // ],
 
         transitionDuration: '150ms', // web smoothness
       })}
     >
-      <View>{children}</View>
+      <View style={{ overflow: 'visible' }}>
+  {children}
+</View>
     </Pressable>
   );
 }

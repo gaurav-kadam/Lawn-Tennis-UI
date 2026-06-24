@@ -1,12 +1,14 @@
-import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/theme/themeContext';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 export default function OfficialsActions({
-  tournament,
+  official,
   onEdit,
   onDelete,
 }: any) {
   const theme = useTheme();
+
+  if (!official) return null;
 
   return (
     <View
@@ -16,31 +18,35 @@ export default function OfficialsActions({
         alignItems: 'center',
       }}
     >
-      <TouchableOpacity onPress={() => onEdit(tournament)}>
-        <Text
-          style={{
-            color: theme.colors.primary,
-            fontWeight: '700',
-            fontSize: 14,
-            fontFamily: theme.typography.fontFamily,
-          }}
-        >
-          UPDATE
-        </Text>
-      </TouchableOpacity>
+      {onEdit && (
+        <TouchableOpacity onPress={() => onEdit(official)}>
+          <Text
+            style={{
+              color: theme.colors.primary,
+              fontWeight: '700',
+              fontSize: 14,
+              fontFamily: theme.typography.fontFamily,
+            }}
+          >
+            UPDATE
+          </Text>
+        </TouchableOpacity>
+      )}
 
-      <TouchableOpacity onPress={() => onDelete(tournament.id)}>
-        <Text
-          style={{
-            color: theme.colors.error,
-            fontWeight: '700',
-            fontSize: 14,
-            fontFamily: theme.typography.fontFamily,
-          }}
-        >
-          DELETE
-        </Text>
-      </TouchableOpacity>
+      {onDelete && (
+        <TouchableOpacity onPress={() => onDelete(official.id)}>
+          <Text
+            style={{
+              color: theme.colors.error,
+              fontWeight: '700',
+              fontSize: 14,
+              fontFamily: theme.typography.fontFamily,
+            }}
+          >
+            DELETE
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }

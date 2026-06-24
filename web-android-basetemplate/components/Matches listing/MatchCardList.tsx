@@ -66,26 +66,38 @@ export default function MatchCardList({
                 </Text>
               </View>
 
-              <TouchableOpacity
-                onPress={() => onStartMatch?.(match)}
-                style={{
-                  backgroundColor: theme.colors.primary,
-                  paddingVertical: 12,
-                  borderRadius: 10,
-                  alignItems: 'center',
-                }}
-              >
-                <Text
-                  style={{
-                    color: '#FFFFFF',
-                    fontWeight: '700',
-                    fontSize: 14,
-                    fontFamily: theme.typography.fontFamily,
-                  }}
-                >
-                  Start Match
-                </Text>
-              </TouchableOpacity>
+              {(() => {
+                const isCompleted =
+                  match.is_completed === true ||
+                  match.is_completed === 1 ||
+                  match.is_completed === '1';
+
+                return (
+                  <TouchableOpacity
+                    disabled={isCompleted}
+                    onPress={() => {
+                      if (isCompleted) {
+                        onStartMatch?.(match);
+                        return;
+                      }
+                      onStartMatch?.(match);
+                    }}
+                    style={{
+                      backgroundColor: isCompleted
+                        ? theme.colors.success
+                        : theme.colors.primary,
+                      paddingVertical: 12,
+                      borderRadius: 10,
+                      alignItems: 'center',
+                      opacity: isCompleted ? 0.85 : 1,
+                    }}
+                  >
+                    <Text style={{ color: '#fff', fontWeight: '700' }}>
+                      {isCompleted ? 'View Score Sheet' : 'Start Match'}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })()}
 
               <MatchActions
                 match={match}

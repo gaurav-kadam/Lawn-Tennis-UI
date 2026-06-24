@@ -17,14 +17,15 @@ type Props = {
   selectedWrestler: Wrestler | null;
   logs: MatchEvent[];
   running: boolean;
+  timerString: string; // <-- Destructures accepted prop string template values
   onAddEvent: (event: MatchEvent) => void;
 };
-
 
 export default function MatchBody({
   selectedWrestler,
   logs,
   running,
+  timerString,
   onAddEvent,
 }: Props) {
   const theme = useTheme();
@@ -47,15 +48,39 @@ export default function MatchBody({
   const [movesData, setMovesData] =
     useState<Record<PointType, string[]>>(SCORING_MOVES);
 
-  const currentMoves = movesData[selectedType];
+  const currentMoves =
+    movesData[selectedType] || SCORING_MOVES[selectedType] || [];
+
+  const isDisqualificationType = selectedType === 'DISQUALIFICATION';
+
+  const isVictoryType =
+    selectedType === 'VICTORY' || isDisqualificationType;
 
   const canSave = useMemo(() => {
-    return (
-      selectedWrestler !== null &&
-      selectedMove !== null &&
-      selectedPoints !== null
-    );
-  }, [selectedWrestler, selectedMove, selectedPoints]);
+    if (!selectedWrestler) {
+      return false;
+    }
+
+    if (isDisqualificationType) {
+      return true;
+    }
+
+    if (!selectedMove) {
+      return false;
+    }
+
+    if (selectedType === 'VICTORY') {
+      return true;
+    }
+
+    return selectedPoints !== null;
+  }, [
+    selectedWrestler,
+    selectedMove,
+    selectedPoints,
+    selectedType,
+    isDisqualificationType,
+  ]);
 
   const selectType = (type: PointType) => {
     setSelectedType(type);
@@ -86,12 +111,15 @@ export default function MatchBody({
       return;
     }
 
-    if (
-      !canSave ||
-      !selectedWrestler ||
-      !selectedMove ||
-      selectedPoints === null
-    ) {
+    if (!selectedWrestler) {
+      return;
+    }
+
+    if (!isDisqualificationType && !selectedMove) {
+      return;
+    }
+
+    if (!isVictoryType && selectedPoints === null) {
       return;
     }
 
@@ -99,9 +127,12 @@ export default function MatchBody({
       id: Date.now().toString(),
       wrestler: selectedWrestler,
       type: selectedType,
-      move: selectedMove,
-      points: selectedPoints,
+      move: isDisqualificationType
+        ? 'Disqualification'
+        : selectedMove || '',
+      points: isVictoryType ? 0 : selectedPoints || 0,
       remarks,
+      time: timerString, // <-- Captures clock timestamp string layout snapshots seamlessly
     });
 
     setSelectedMove(null);
@@ -116,7 +147,7 @@ export default function MatchBody({
           <ScoringStatus
             selectedWrestler={selectedWrestler}
             selectedMove={selectedMove}
-            selectedPoints={selectedPoints}
+            selectedPoints={isVictoryType ? 0 : selectedPoints}
           />
 
           <Text style={styles.sectionTitle}>Point Type</Text>
@@ -126,22 +157,30 @@ export default function MatchBody({
             onSelect={selectType}
           />
 
-          <Text style={styles.sectionTitle}>Select Move</Text>
+          {!isDisqualificationType && (
+            <>
+              <Text style={styles.sectionTitle}>Select Move</Text>
 
-          <MoveSelector
-            moves={currentMoves}
-            selectedMove={selectedMove}
-            moveImages={MOVE_IMAGES}
-            onSelect={setSelectedMove}
-            onAddCustom={() => setCustomMoveModalOpen(true)}
-          />
+              <MoveSelector
+                moves={currentMoves}
+                selectedMove={selectedMove}
+                moveImages={MOVE_IMAGES}
+                onSelect={setSelectedMove}
+                onAddCustom={() => setCustomMoveModalOpen(true)}
+              />
+            </>
+          )}
 
-          <Text style={styles.sectionTitle}>Select Score</Text>
+          {!isVictoryType && (
+            <>
+              <Text style={styles.sectionTitle}>Select Score</Text>
 
-          <ScoreSelector
-            selectedPoints={selectedPoints}
-            onSelect={setSelectedPoints}
-          />
+              <ScoreSelector
+                selectedPoints={selectedPoints}
+                onSelect={setSelectedPoints}
+              />
+            </>
+          )}
 
           <Text style={styles.sectionTitle}>Remarks</Text>
 

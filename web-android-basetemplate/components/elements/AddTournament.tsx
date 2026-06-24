@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
 import {
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -9,13 +8,13 @@ import {
   View,
 } from 'react-native';
 
-import { tokens } from '@/theme/token';
-
-import Card from '../ui/Card';
-import Input from '../ui/Input';
-import Select from '../ui/Select';
 import Button from '../ui/Button';
+import Card from '../ui/Card';
+import DatePicker from '../ui/DatePicker';
+import Input from '../ui/Input';
 import RadioGroup from '../ui/RadioGroup';
+import Select from '../ui/Select';
+
 import { useTheme } from '../../theme/themeContext';
 
 export default function AddTournamentModal({
@@ -56,13 +55,13 @@ export default function AddTournamentModal({
     }
   };
 
-  const webInputStyle = {
-    width: '100%',
-    padding: tokens.spacing.sm + tokens.spacing.xs,
-    borderRadius: tokens.radius.sm,
-    border: `${tokens.layout.dividerHeight}px solid ${theme.colors.border}`,
-    fontSize: tokens.typography.sizes.small,
-    boxSizing: 'border-box' as any,
+  const formatDate = (date: Date) => {
+    return date.toISOString().split('T')[0];
+  };
+
+  const parseDate = (date?: string) => {
+    if (!date) return undefined;
+    return new Date(date);
   };
 
   const validate = () => {
@@ -195,86 +194,31 @@ export default function AddTournamentModal({
                 style={{
                   flexDirection: isMobile ? 'column' : 'row',
                   gap: isMobile ? 8 : 12,
+                  zIndex: 9999,
                 }}
               >
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{
-                      color: theme.colors.textPrimary,
-                      fontWeight: '600',
-                      marginBottom: 6,
-                      fontFamily: theme.typography.fontFamily,
-                    }}
-                  >
-                    Start Date
-                  </Text>
-
-                  {Platform.OS === 'web' ? (
-                    // @ts-ignore web only
-                    <input
-                      type="date"
-                      value={formData.start_date}
-                      onChange={(e: any) =>
-                        update('start_date', e.target.value)
-                      }
-                      style={webInputStyle}
-                    />
-                  ) : (
-                    <Input
-                      label="Start Date"
-                      placeholder="YYYY-MM-DD"
-                      value={formData.start_date}
-                      onChangeText={(v: string) =>
-                        update('start_date', v)
-                      }
-                    />
-                  )}
-
-                  {errors.start_date && (
-                    <Text style={{ ...errorTextStyle, marginTop: 4 }}>
-                      {errors.start_date}
-                    </Text>
-                  )}
+                <View style={{ flex: 1, zIndex: 9999 }}>
+                  <DatePicker
+                    label="Start Date"
+                    value={parseDate(formData.start_date)}
+                    placeholder="Select Start Date"
+                    onChange={(date: Date) =>
+                      update('start_date', formatDate(date))
+                    }
+                    error={errors.start_date}
+                  />
                 </View>
 
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{
-                      color: theme.colors.textPrimary,
-                      fontWeight: '600',
-                      marginBottom: 6,
-                      fontFamily: theme.typography.fontFamily,
-                    }}
-                  >
-                    End Date
-                  </Text>
-
-                  {Platform.OS === 'web' ? (
-                    // @ts-ignore web only
-                    <input
-                      type="date"
-                      value={formData.end_date}
-                      onChange={(e: any) =>
-                        update('end_date', e.target.value)
-                      }
-                      style={webInputStyle}
-                    />
-                  ) : (
-                    <Input
-                      label="End Date"
-                      placeholder="YYYY-MM-DD"
-                      value={formData.end_date}
-                      onChangeText={(v: string) =>
-                        update('end_date', v)
-                      }
-                    />
-                  )}
-
-                  {errors.end_date && (
-                    <Text style={{ ...errorTextStyle, marginTop: 4 }}>
-                      {errors.end_date}
-                    </Text>
-                  )}
+                <View style={{ flex: 1, zIndex: 9998 }}>
+                  <DatePicker
+                    label="End Date"
+                    value={parseDate(formData.end_date)}
+                    placeholder="Select End Date"
+                    onChange={(date: Date) =>
+                      update('end_date', formatDate(date))
+                    }
+                    error={errors.end_date}
+                  />
                 </View>
               </View>
 

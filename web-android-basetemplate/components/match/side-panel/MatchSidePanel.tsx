@@ -54,24 +54,27 @@ export default function MatchSidePanel({ logs }: Props) {
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.typeText,
-                      {
-                        color: isAwardedRed
-                          ? theme.colors.error
-                          : theme.colors.primary,
-                      },
-                    ]}
-                  >
-                    {item.type}
-                  </Text>
+                  {/* Row Header Layout container */}
+                  <View style={styles.cardHeader}>
+                    <Text
+                      style={[
+                        styles.typeText,
+                        {
+                          color: isAwardedRed
+                            ? theme.colors.error
+                            : theme.colors.primary,
+                        },
+                      ]}
+                    >
+                      {item.type}
+                    </Text>
+                    
+                    <Text style={styles.timerText}>
+                      {item.time || "00:00"}
+                    </Text>
+                  </View>
 
-                  <Text style={styles.infoText}>
-                    {item.type === 'PENALTY'
-                      ? `Penalty on ${item.wrestler}`
-                      : `${item.wrestler} scored`}
-                  </Text>
+                  
 
                   <Text style={styles.infoText}>
                     {awardedTo} awarded {item.points} pts
@@ -142,8 +145,22 @@ const createStyles = (theme: any) => ({
     borderWidth: 1,
   },
 
+  cardHeader: {
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
+    marginBottom: theme.spacing.xs,
+  },
+
   typeText: {
     fontWeight: '800' as const,
+    fontFamily: theme.typography.fontFamily,
+  },
+
+  timerText: {
+    color: theme.colors.textSecondary,
+    fontWeight: '700' as const,
+    fontSize: theme.typography.small,
     fontFamily: theme.typography.fontFamily,
   },
 

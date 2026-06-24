@@ -4,6 +4,8 @@ import { setupInterceptors } from './interceptor';
 
 const api = axios.create({
   baseURL: environment.API_URL,
+  timeout: 10000, // 10 seconds
+
   headers: {
     'Content-Type': 'application/json',
   },

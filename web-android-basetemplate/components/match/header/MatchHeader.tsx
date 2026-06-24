@@ -8,7 +8,6 @@ import { useTheme } from '@/theme/themeContext';
 import MatchDetailsBottomSheet from '../details/MatchDetailsBottomSheet';
 import MatchStatsView from '../details/MatchStatsView';
 import PenaltyTrackerView from '../details/PenaltyTrackerView';
-import CircularTimer from '../timer/CircularTimer';
 import HeaderIconButton from './HeaderIconButton';
 
 type Props = {
@@ -22,42 +21,36 @@ type Props = {
   session: number;
 
   redPlayerName?: string;
- bluePlayerName?: string;
- matchNo?: string;
- courtNo?: string;
+  bluePlayerName?: string;
+  matchNo?: string;
+  courtNo?: string;
 
-  onToggleTimer: () => void;
   onEndMatch: () => void;
   onUndo: () => void;
   onResetMatch: () => void;
   onEndSession: () => void;
   undoDisabled: boolean;
 
-  timeLeft: number;
-  totalTime: number;
-  isRunning: boolean;
+  timerText: string;
+  isTimerRunning: boolean;
+  onToggleTimer: () => void;
 };
 
 export default function MatchHeader({
-  redPlayerName = 'Red Player',
-  bluePlayerName = 'Blue Player',
-  matchNo = '',
-  courtNo = '',
   selectedWrestler,
   onSelectWrestler,
   redScore,
   blueScore,
   logs,
   session,
-  onToggleTimer,
   onEndMatch,
   onUndo,
   onEndSession,
   onResetMatch,
   undoDisabled,
-  timeLeft,
-  totalTime,
-  isRunning,
+  timerText,
+  isTimerRunning,
+  onToggleTimer,
 }: Props) {
   const theme = useTheme();
   const styles = createStyles(theme);
@@ -66,17 +59,25 @@ export default function MatchHeader({
   const [penaltyOpen, setPenaltyOpen] = useState(false);
 
   const teamTextStyle: TextStyle = {
-    fontSize: theme.typography.sizes.h1,
+    fontSize: theme.typography.sizes.h2, 
     fontWeight: '800',
     color: theme.colors.surface,
     fontFamily: theme.typography.fontFamily,
   };
 
   const scoreTextStyle: TextStyle = {
-    fontSize: theme.typography.sizes.h1,
+    fontSize: theme.typography.sizes.h2, 
     fontWeight: '800',
     color: theme.colors.textPrimary,
     fontFamily: theme.typography.fontFamily,
+  };
+
+  const timerTextStyle: TextStyle = {
+    fontSize: theme.typography.sizes.h3, 
+    fontWeight: '800',
+    color: theme.colors.textPrimary,
+    fontFamily: theme.typography.fontFamily,
+    lineHeight: 24,
   };
 
   const teamBoxStyle = (
@@ -121,17 +122,23 @@ export default function MatchHeader({
               size="sm"
               variant="danger"
               disabled={false}
-              onPress={onEndMatch}
+              onPress={onEndMatch} // ✅ Triggers full match conclusion handler
             />
 
-            <Text style={styles.sessionText}>Session {session}</Text>
-
-            <CircularTimer
-              timeLeft={timeLeft}
-              totalTime={totalTime}
-              isRunning={isRunning}
-              onToggle={onToggleTimer}
+            <Button
+              title={isTimerRunning ? "Pause" : "Start"}
+              size="sm"
+              variant={isTimerRunning ? "outline" : "primary"}
+              onPress={onToggleTimer}
             />
+
+            {/* ✅ VERTICAL DISPLAY STACK FOR TIMER + SESSION LABEL BELOW IT */}
+            <View style={styles.timerSessionContainer}>
+              <Text style={timerTextStyle}>{timerText}</Text>
+              <Text style={styles.sessionText}>Session {session}</Text>
+            </View>
+
+            
 
             <Button
               title="Undo"
@@ -198,7 +205,8 @@ export default function MatchHeader({
 const createStyles = (theme: any) => ({
   container: {
     flexDirection: 'row' as const,
-    minHeight: theme.spacing.xl * 3,
+    minHeight: 65, 
+    height: 65,
     width: '100%' as const,
     backgroundColor: theme.colors.matchScreen.headerColor,
     borderRadius: theme.radius.lg,
@@ -212,13 +220,13 @@ const createStyles = (theme: any) => ({
   },
 
   centerSection: {
-    flex: 3,
+    flex: 4, 
     flexDirection: 'row' as const,
     minWidth: 0,
   },
 
   scoreBox: {
-    minWidth: theme.spacing.xl * 2,
+    minWidth: 60,
     paddingHorizontal: theme.spacing.sm,
     backgroundColor: theme.colors.surface,
     justifyContent: 'center' as const,
@@ -232,16 +240,22 @@ const createStyles = (theme: any) => ({
     justifyContent: 'center' as const,
     alignItems: 'center' as const,
     flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
     gap: theme.spacing.sm,
     paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.sm,
+  },
+
+  timerSessionContainer: {
+    flexDirection: 'column' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    paddingHorizontal: theme.spacing.xs,
   },
 
   sessionText: {
     color: theme.colors.textSecondary,
-    fontSize: theme.typography.small,
+    fontSize: theme.typography.small || 12,
     fontWeight: '700' as const,
     fontFamily: theme.typography.fontFamily,
+    marginTop: 2,
   },
 });

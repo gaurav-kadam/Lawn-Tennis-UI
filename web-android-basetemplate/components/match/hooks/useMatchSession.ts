@@ -1,14 +1,21 @@
 import { useMemo, useState } from 'react';
 
 import { TOTAL_SESSIONS } from '@/components/match/constants/matchConfig';
-
-import { SessionResult } from '@/components/results/types';
+import {
+  MatchFinalResult,
+  SessionResult,
+} from '@/components/results/types';
 
 type Props = {
   redScore: number;
   blueScore: number;
   resetSessionScore: () => void;
   resetTimer: () => void;
+};
+
+type EndMatchOptions = {
+  forceEnd?: boolean;
+  victoryResult?: any;
 };
 
 export function useMatchSession({
@@ -21,6 +28,8 @@ export function useMatchSession({
   const [sessionModalOpen, setSessionModalOpen] = useState(false);
   const [sessionResults, setSessionResults] = useState<SessionResult[]>([]);
   const [showResultModal, setShowResultModal] = useState(false);
+  const [finalResult, setFinalResult] =
+    useState<MatchFinalResult | null>(null);
 
   const leaderText = useMemo(() => {
     if (redScore > blueScore) return 'RED is leading';
@@ -35,7 +44,7 @@ export function useMatchSession({
       if (alreadySaved) {
         return prev.map((item) =>
           item.session === session
-            ? { session, redScore, blueScore }
+            ? { ...item, session, redScore, blueScore }
             : item
         );
       }
@@ -49,8 +58,24 @@ export function useMatchSession({
     setSessionModalOpen(true);
   };
 
-  const endMatch = () => {
+  const endMatch = (options?: EndMatchOptions) => {
     saveSessionResult();
+
+    if (options?.forceEnd) {
+      setFinalResult({
+        victoryResult: options.victoryResult || null,
+      });
+
+      setSessionModalOpen(false);
+
+      setTimeout(() => {
+        setShowResultModal(true);
+      }, 100);
+
+      return;
+    }
+
+    setFinalResult(null);
 
     if (session < TOTAL_SESSIONS) {
       setSessionModalOpen(true);
@@ -66,6 +91,7 @@ export function useMatchSession({
 
   const continueSession = () => {
     saveSessionResult();
+    setFinalResult(null);
 
     if (session < TOTAL_SESSIONS) {
       setSessionModalOpen(false);
@@ -89,6 +115,7 @@ export function useMatchSession({
     setSessionModalOpen(false);
     setSessionResults([]);
     setShowResultModal(false);
+    setFinalResult(null);
   };
 
   return {
@@ -97,6 +124,7 @@ export function useMatchSession({
     sessionResults,
     showResultModal,
     leaderText,
+    finalResult,
 
     openSessionEnd,
     endMatch,

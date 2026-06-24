@@ -1,8 +1,9 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import Card from '@/components/ui/Card';
 import { useTheme } from '@/theme/themeContext';
+import PlayerActions from '../Players/PlayerActions';
 
 type Props = {
   players: any[];
@@ -10,50 +11,80 @@ type Props = {
   onDelete?: (id: any) => void;
 };
 
-export default function PlayerCardList({ players, onEdit, onDelete }: Props) {
+export default function PlayerCardList({
+  players,
+  onEdit,
+  onDelete,
+}: Props) {
   const theme = useTheme();
+  const canShowActions = Boolean(onEdit || onDelete);
 
   return (
-    <View style={{ gap: theme.spacing.sm || 12 }}>
+    <View style={{ gap: 14 }}>
       {players.map((player) => (
         <Card key={player.id} variant="elevated">
-          <View style={{ padding: theme.spacing.md || 15 }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.textPrimary, fontFamily: theme.typography.fontFamily }}>
-              {player.name}
+          <View style={{ padding: 16, gap: 12 }}>
+            <Text
+              style={{
+                fontSize: 18,
+                fontWeight: '700',
+                color: theme.colors.textPrimary,
+                fontFamily: theme.typography.fontFamily,
+              }}
+            >
+              {player.name || '—'}
             </Text>
 
-            <Text style={{ color: theme.colors.textSecondary, marginTop: 6, fontFamily: theme.typography.fontFamily }}>
-              Age: {player.age || '—'} | Gender: {player.gender || '—'}
-            </Text>
+            <View style={{ gap: 6 }}>
+              <Text style={styles.label(theme)}>
+                Age: {player.age || '—'}
+              </Text>
 
-            <Text style={{ color: theme.colors.textSecondary, marginTop: 4, fontFamily: theme.typography.fontFamily }}>
-              Weight: {player.weight || '—'} | Category: {player.category || '—'}
-            </Text>
+              <Text style={styles.label(theme)}>
+                Gender: {player.gender || '—'}
+              </Text>
 
-            <Text style={{ color: theme.colors.textSecondary, marginTop: 4, fontFamily: theme.typography.fontFamily }}>
-              City: {player.city || '—'}
-            </Text>
+              <Text style={styles.label(theme)}>
+                Weight: {player.weight || '—'}
+              </Text>
 
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 18, marginTop: 12 }}>
-              <TouchableOpacity onPress={() => onEdit?.(player)}>
-                <Text style={{ color: theme.colors.primary, fontWeight: 'bold', fontSize: 14, fontFamily: theme.typography.fontFamily }}>UPDATE</Text>
-              </TouchableOpacity>
+              <Text style={styles.label(theme)}>
+                Category: {player.category || '—'}
+              </Text>
 
-              <TouchableOpacity onPress={() => onDelete?.(player.id)}>
-                <Text style={{ color: theme.colors.error, fontWeight: 'bold', fontSize: 14, fontFamily: theme.typography.fontFamily }}>DELETE</Text>
-              </TouchableOpacity>
+              <Text style={styles.label(theme)}>
+                City: {player.city || '—'}
+              </Text>
             </View>
+
+            {canShowActions && (
+              <PlayerActions
+                player={player}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
+            )}
           </View>
         </Card>
       ))}
 
       {players.length === 0 && (
-        <View style={{ alignItems: 'center', marginTop: 40 }}>
-          <Text style={{ color: theme.colors.textSecondary, fontFamily: theme.typography.fontFamily }}>
-            No players registered yet.
-          </Text>
-        </View>
+        <Card variant="elevated">
+          <View style={{ padding: 20, alignItems: 'center' }}>
+            <Text style={styles.label(theme)}>
+              No players registered yet.
+            </Text>
+          </View>
+        </Card>
       )}
     </View>
   );
 }
+
+const styles = {
+  label: (theme: any) => ({
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+    fontFamily: theme.typography.fontFamily,
+  }),
+};
