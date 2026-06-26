@@ -42,4 +42,5 @@ export type ScoreSheetData = {
   finishTime: string;
 
   resultType: ResultType;
+  victoryText?: string;
 };

@@ -10,84 +10,109 @@ type Props = {
 
 export default function MatchSidePanel({ logs }: Props) {
   const theme = useTheme();
-  const styles = createStyles(theme);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.panel}>
-        <Text style={styles.title}>
+    <View
+      style={{
+        flex: 1,
+        height: '100%',
+        minHeight: 0,
+        marginRight: theme.spacing.sm,
+      }}
+    >
+      <View
+        style={{
+          flex: 1,
+          height: '100%',
+          padding: theme.spacing.md,
+          borderRadius: theme.radius.lg,
+          backgroundColor: '#FFFFFF',
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+          ...theme.shadow.medium,
+        }}
+      >
+        <Text style={{
+          fontSize: theme.typography.sizes.small,
+          fontWeight: '800' as const,
+          color: theme.colors.textPrimary,
+          marginBottom: theme.spacing.md,
+          fontFamily: theme.typography.fontFamily,
+          letterSpacing: 0.5,
+          textTransform: 'uppercase',
+        }}>
           Activity Log
         </Text>
 
         <ScrollView
-          style={styles.scroll}
+          style={{ flex: 1 }}
           showsVerticalScrollIndicator
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={{ gap: theme.spacing.sm, paddingBottom: theme.spacing.md }}
         >
           {logs.length === 0 ? (
-            <Text style={styles.emptyText}>
+            <Text style={{
+              color: theme.colors.textSecondary,
+              fontSize: theme.typography.sizes.small,
+              fontFamily: theme.typography.fontFamily,
+            }}>
               No activity yet.
             </Text>
           ) : (
-            logs.map((item) => {
+            logs.map(item => {
               const awardedTo =
                 item.type === 'PENALTY'
-                  ? item.wrestler === 'RED'
-                    ? 'BLUE'
-                    : 'RED'
+                  ? item.wrestler === 'RED' ? 'BLUE' : 'RED'
                   : item.wrestler;
 
-              const isAwardedRed = awardedTo === 'RED';
+              const isRed = awardedTo === 'RED';
 
               return (
                 <View
                   key={item.id}
-                  style={[
-                    styles.logCard,
-                    {
-                      backgroundColor: isAwardedRed
-                        ? `${theme.colors.error}22`
-                        : `${theme.colors.primary}22`,
-                      borderColor: isAwardedRed
-                        ? `${theme.colors.error}66`
-                        : `${theme.colors.primary}66`,
-                    },
-                  ]}
+                  style={{
+                    padding: theme.spacing.md,
+                    borderRadius: theme.radius.md,
+                    borderWidth: 1,
+                    borderLeftWidth: 3,
+                    backgroundColor: theme.colors.background,
+                    borderColor: theme.colors.border,
+                    borderLeftColor: isRed ? theme.colors.error : theme.colors.primary,
+                  }}
                 >
-                  <Text
-                    style={[
-                      styles.typeText,
-                      {
-                        color: isAwardedRed
-                          ? theme.colors.error
-                          : theme.colors.primary,
-                      },
-                    ]}
-                  >
-                    {item.type}
-                  </Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.xs }}>
+                    <Text style={{
+                      fontWeight: '800' as const,
+                      fontFamily: theme.typography.fontFamily,
+                      fontSize: theme.typography.sizes.small,
+                      color: isRed ? theme.colors.error : theme.colors.primary,
+                    }}>
+                      {item.type}
+                    </Text>
+                    <Text style={{
+                      color: theme.colors.textSecondary,
+                      fontWeight: '700' as const,
+                      fontSize: theme.typography.sizes.miniLabel,
+                      fontFamily: theme.typography.fontFamily,
+                    }}>
+                      {item.time || '00:00'}
+                    </Text>
+                  </View>
 
-                  <Text style={styles.infoText}>
-                    {item.type === 'PENALTY'
-                      ? `Penalty on ${item.wrestler}`
-                      : `${item.wrestler} scored`}
-                  </Text>
-
-                  <Text style={styles.infoText}>
-                    {awardedTo} awarded {item.points} pts
-                  </Text>
-
-                  <Text style={styles.infoText}>
-                    Score: RED {item.redScore} - BLUE {item.blueScore}
-                  </Text>
-
-                  <Text style={styles.infoText}>
-                    Move: {item.move}
-                  </Text>
-
-                  <Text style={styles.infoText}>
-                    Remarks: {item.remarks || '-'}
-                  </Text>
+                  {[
+                    `${awardedTo} awarded ${item.points} pts`,
+                    `Score: RED ${item.redScore ?? '-'} - BLUE ${item.blueScore ?? '-'}`,
+                    `Move: ${item.move}`,
+                    `Remarks: ${item.remarks || '-'}`,
+                  ].map((line, i) => (
+                    <Text key={i} style={{
+                      color: theme.colors.textSecondary,
+                      fontSize: theme.typography.sizes.miniLabel,
+                      marginTop: theme.spacing.xs,
+                      fontFamily: theme.typography.fontFamily,
+                    }}>
+                      {line}
+                    </Text>
+                  ))}
                 </View>
               );
             })
@@ -97,60 +122,3 @@ export default function MatchSidePanel({ logs }: Props) {
     </View>
   );
 }
-
-const createStyles = (theme: any) => ({
-  container: {
-    flex: 0.35,
-    minWidth: theme.spacing.xl * 8,
-    minHeight: 0,
-  },
-
-  panel: {
-    flex: 1,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.surface,
-    ...theme.shadow.medium,
-  },
-
-  title: {
-    fontSize: theme.typography.h2,
-    fontWeight: '800' as const,
-    color: theme.colors.textPrimary,
-    marginBottom: theme.spacing.md,
-    fontFamily: theme.typography.fontFamily,
-  },
-
-  scroll: {
-    flex: 1,
-  },
-
-  scrollContent: {
-    gap: theme.spacing.sm,
-    paddingBottom: theme.spacing.md,
-  },
-
-  emptyText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.typography.small,
-    fontFamily: theme.typography.fontFamily,
-  },
-
-  logCard: {
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-  },
-
-  typeText: {
-    fontWeight: '800' as const,
-    fontFamily: theme.typography.fontFamily,
-  },
-
-  infoText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.typography.small,
-    marginTop: theme.spacing.xs,
-    fontFamily: theme.typography.fontFamily,
-  },
-});

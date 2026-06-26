@@ -8,11 +8,22 @@ export interface Match {
 
   age_category: string;
   gender: string;
+  weight_category?: string;
+
+  round?: string;
 
   red_player: string;
   blue_player: string;
 
-  digital_scorer: string;
-  referee_1: string;
-  referee_2: string;
+  winner?: string;       // "RED" | "BLUE"
+  red_total?: number;
+  blue_total?: number;
+
+  is_completed?: boolean;
+
+  tournament_code?: string;
+
+  digital_scorer?: string;
+  referee_1?: string;
+  referee_2?: string;
 }

@@ -12,6 +12,7 @@ class AuthService {
     console.log('LOGIN RESPONSE:', response);
 
     const token = response?.data?.access_token;
+    const user = response?.data?.user;
 
     if (!token) {
       console.log('TOKEN NOT FOUND:', response);
@@ -20,12 +21,9 @@ class AuthService {
 
     await AsyncStorage.setItem('access_token', token);
 
-    if (response?.data?.user) {
-      await AsyncStorage.setItem(
-        'user',
-        JSON.stringify(response.data.user)
-      );
-}
+    if (user) {
+      await AsyncStorage.setItem('user', JSON.stringify(user));
+    }
 
     console.log(
       'TOKEN AFTER SAVE:',

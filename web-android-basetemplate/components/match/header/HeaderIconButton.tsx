@@ -6,14 +6,17 @@ import { useTheme } from '@/theme/themeContext';
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
+  accessibilityLabel?: string;
 };
 
-export default function HeaderIconButton({ icon, onPress }: Props) {
+export default function HeaderIconButton({ icon, onPress, accessibilityLabel }: Props) {
   const theme = useTheme();
 
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={{
         paddingHorizontal: theme.spacing.sm,
         paddingVertical: theme.spacing.sm,

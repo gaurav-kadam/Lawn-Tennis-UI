@@ -157,13 +157,16 @@ export default function UsersScreen() {
       <ScrollView
         scrollEnabled={isMobile}
         showsVerticalScrollIndicator={false}
+        style={{
+          flex: 1,
+          backgroundColor: theme.colors.background,
+        }}
         contentContainerStyle={{
-
           flexGrow: 1,
-
           padding: isMobile
             ? theme.spacing.md
             : theme.spacing.xl,
+          backgroundColor: theme.colors.background,
         }}
       >
 
@@ -176,16 +179,12 @@ export default function UsersScreen() {
         {/* ================= CONTENT ================= */}
 
         <View
-          style={{
-
-            flex: 1,
-
-            minHeight:
-              isMobile
-                ? 'auto'
-                : 0,
-          }}
-        >
+  style={{
+    flex: 1,
+    minHeight: isMobile ? 'auto' : 0,
+    backgroundColor: theme.colors.background,
+  }}
+>
 
           {isMobile ? (
 

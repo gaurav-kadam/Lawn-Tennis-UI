@@ -11,6 +11,8 @@ export type MatchEvent = {
   remarks: string;
   redScore?: number;
   blueScore?: number;
+  session: number;
+  time: string; // <-- Strongly typed timestamp tracker parameter
 };
 
 export type MatchScore = {

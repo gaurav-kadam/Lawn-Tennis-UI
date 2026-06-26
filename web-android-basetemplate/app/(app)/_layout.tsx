@@ -1,30 +1,30 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, Stack, Tabs } from 'expo-router';
-import { useWindowDimensions } from 'react-native';
+import { Platform } from 'react-native';
 
 import { useTheme } from '@/theme/themeContext';
 import { useAuth } from '../../context/AuthContext';
 
+import '../global.css';
 import MobileLayout from '../layouts/MobileLayout';
 import WebLayout from '../layouts/web/WebLayout';
-import '../global.css';
 
 export default function AppLayout() {
-  const { isLoggedIn, loading } = useAuth();
-  const { width } = useWindowDimensions();
+  const { isLoggedIn, loading, role } = useAuth();
   const theme = useTheme();
 
-  const isMobile = width < 768;
+  const isWeb = Platform.OS === 'web';
+  const isScorer = role === 'Scorer';
 
-  if (loading) {
-    return null;
-  }
+  if (loading) return null;
 
   if (!isLoggedIn) {
     return <Redirect href="/login" />;
   }
 
-  if (!isMobile) {
+  // Web should always use WebLayout + Stack
+  // Do not switch based on screen width
+  if (isWeb) {
     return (
       <WebLayout>
         <Stack screenOptions={{ headerShown: false }} />
@@ -32,9 +32,14 @@ export default function AppLayout() {
     );
   }
 
+  const hiddenOptions: any = {
+    href: null,
+  };
+
   return (
     <MobileLayout>
       <Tabs
+        initialRouteName={isScorer ? 'matches' : 'dashboard1'}
         screenOptions={({ route }) => ({
           headerShown: false,
 
@@ -74,22 +79,66 @@ export default function AppLayout() {
             else if (route.name === 'matches') iconName = 'list';
             else if (route.name === 'settings') iconName = 'settings';
 
-            return <Ionicons name={iconName} size={size} color={color} />;
+            return (
+              <Ionicons
+                name={iconName}
+                size={size}
+                color={color}
+              />
+            );
           },
         })}
       >
-        <Tabs.Screen name="dashboard1" />
-        <Tabs.Screen name="tournaments" />
-        <Tabs.Screen name="players" />
-        <Tabs.Screen name="officials" />
-        <Tabs.Screen name="matches" />
-        <Tabs.Screen name="settings" />
+        <Tabs.Screen
+          name="dashboard1"
+          options={{
+            title: 'Home',
+            ...(isScorer ? hiddenOptions : {}),
+          }}
+        />
 
-        {/* hidden routes */}
-        <Tabs.Screen name="teams" options={{ href: null }} />
-        <Tabs.Screen name="users" options={{ href: null }} />
-        <Tabs.Screen name="MatchScreen" options={{ href: null }} />
-        <Tabs.Screen name="dashboard" options={{ href: null }} />
+        <Tabs.Screen
+          name="tournaments"
+          options={{
+            title: 'Tournaments',
+            ...(isScorer ? hiddenOptions : {}),
+          }}
+        />
+
+        <Tabs.Screen
+          name="players"
+          options={{
+            title: 'Players',
+            ...(isScorer ? hiddenOptions : {}),
+          }}
+        />
+
+        <Tabs.Screen
+          name="officials"
+          options={{
+            title: 'Officials',
+            ...(isScorer ? hiddenOptions : {}),
+          }}
+        />
+
+        <Tabs.Screen
+          name="matches"
+          options={{
+            title: 'Matches',
+          }}
+        />
+
+        <Tabs.Screen
+          name="settings"
+          options={{
+            title: 'Settings',
+          }}
+        />
+
+        <Tabs.Screen name="teams" options={hiddenOptions} />
+        <Tabs.Screen name="users" options={hiddenOptions} />
+        <Tabs.Screen name="MatchScreen" options={hiddenOptions} />
+        <Tabs.Screen name="dashboard" options={hiddenOptions} />
       </Tabs>
     </MobileLayout>
   );

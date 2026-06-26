@@ -8,4 +8,7 @@ export interface Tournament {
   venue: string;
   section: string;
   gender: string;
+  // Add these lines specifically:
+  tournament_code?: string;
+  is_active?: boolean;
 }

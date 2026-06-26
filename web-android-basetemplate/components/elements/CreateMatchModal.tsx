@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import {
   DimensionValue,
-  Platform,
+  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
   useWindowDimensions,
-  View,
+  View
 } from 'react-native';
 
 import { useTheme } from '@/theme/themeContext';
@@ -15,9 +15,11 @@ import { tokens } from '@/theme/token';
 
 import Button from '../ui/Button';
 import Card from '../ui/Card';
+import DatePicker from '../ui/DatePicker';
 import Input from '../ui/Input';
 import RadioGroup from '../ui/RadioGroup';
 import Select from '../ui/Select';
+import TimePicker from '../ui/TimePicker';
 
 const TABLET_BREAKPOINT = 768;
 const MODAL_DESKTOP_WIDTH = 600;
@@ -28,12 +30,14 @@ const FIELD_ROW_GAP = 12;
 const STEP_COUNT = 3;
 
 export default function CreateMatchModal({
+  visible = true,
   onClose,
   onSave,
   initialData,
   players = [],
   officials = [],
   tournaments = [],
+  allMatches = [],
 }: any) {
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
@@ -49,29 +53,32 @@ export default function CreateMatchModal({
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState<any>({});
 
-  const [formData, setFormData] = useState({
-   tournamentId: initialData?.tournament_id
-   ? String(initialData.tournament_id)
-   : '',
-
+  const buildFormData = () => ({
+    tournamentId: initialData?.tournament_id ? String(initialData.tournament_id) : '',
     matchDate: initialData?.matchDate || '',
     matchTime: initialData?.matchTime || '',
     courtNo: initialData?.courtNo || '',
     matchNo: initialData?.matchNo || '',
+    weightCategory: initialData?.weight_category || '',
     ageCategory: initialData?.ageCategory || 'OPEN',
     gender: initialData?.gender || 'Men',
+    round: initialData?.round || '',
     redPlayer: initialData?.redPlayer || '',
     bluePlayer: initialData?.bluePlayer || '',
-    digitalScorer: initialData?.digital_scorer_id
-      ? String(initialData.digital_scorer_id)
-      : '',
-    referee1: initialData?.referee_1_id
-      ? String(initialData.referee_1_id)
-      : '',
-    referee2: initialData?.referee_2_id
-      ? String(initialData.referee_2_id)
-      : '',
+    digitalScorer: initialData?.digital_scorer_id ? String(initialData.digital_scorer_id) : '',
+    referee1: initialData?.referee_1_id ? String(initialData.referee_1_id) : '',
+    referee2: initialData?.referee_2_id ? String(initialData.referee_2_id) : '',
   });
+
+  const [formData, setFormData] = useState(buildFormData);
+
+  useEffect(() => {
+    if (visible) {
+      setCurrentStep(1);
+      setErrors({});
+      setFormData(buildFormData());
+    }
+  }, [visible]);
 
   const getPersonName = (item: any) => {
   const fullName = `${item?.first_name || ''} ${item?.last_name || ''}`.trim();
@@ -92,10 +99,45 @@ const getPersonRole = (item: any) =>
   item?.designation ||
   'Official';
 
-const playerOptions = players.map((player: any) => ({
-  label: `${player.name} (${player.player_code})`,
-  value: player.player_code,
-}));
+// Players who lost a completed match in the selected tournament are eliminated
+const eliminatedPlayerCodes = useMemo(() => {
+  if (!formData.tournamentId) return new Set<string>();
+  const eliminated = new Set<string>();
+  allMatches.forEach((m: any) => {
+    const sameT = m.tournament_code === formData.tournamentId;
+    const isCompleted = m.is_completed === true || m.is_completed === 1 || m.is_completed === '1' || Boolean(m.winner);
+    if (!sameT || !isCompleted) return;
+    if (m.winner === 'RED') eliminated.add(String(m.blue_player));
+    else if (m.winner === 'BLUE') eliminated.add(String(m.red_player));
+  });
+  return eliminated;
+}, [formData.tournamentId, allMatches]);
+
+// Players already assigned to a match in this tournament (but not eliminated)
+const assignedPlayerMatchNo = useMemo(() => {
+  const map: Record<string, string> = {};
+  if (!formData.tournamentId) return map;
+  allMatches.forEach((m: any) => {
+    if (m.tournament_code !== formData.tournamentId) return;
+    if (m.red_player) map[String(m.red_player)] = m.match_no || '?';
+    if (m.blue_player) map[String(m.blue_player)] = m.match_no || '?';
+  });
+  return map;
+}, [formData.tournamentId, allMatches]);
+
+const playerOptions = players.map((player: any) => {
+  const code = String(player.player_code);
+  const name = player.name || player.player_name || code;
+  const isEliminated = eliminatedPlayerCodes.has(code);
+  const matchNo = assignedPlayerMatchNo[code];
+  const isAssigned = !!matchNo && !isEliminated;
+
+  let label = name;
+  if (isEliminated) label += ' — Eliminated';
+  else if (isAssigned) label += ` — Match #${matchNo}`;
+
+  return { label, value: code, disabled: isEliminated };
+});
 
 const officialOptions = officials
   .filter((official: any) => official?.id)
@@ -162,6 +204,7 @@ const tournamentOptions = tournaments
       if (!formData.matchTime) stepErrors.matchTime = 'Required';
       if (!formData.courtNo) stepErrors.courtNo = 'Required';
       if (!formData.matchNo) stepErrors.matchNo = 'Required';
+      if (!formData.weightCategory) stepErrors.weightCategory = 'Required';
       if (!formData.ageCategory) {
         stepErrors.ageCategory = 'Select Age Category';
       }
@@ -226,9 +269,10 @@ const tournamentOptions = tournaments
       match_time: formData.matchTime,
       court_no: formData.courtNo,
       match_no: formData.matchNo,
-
+      weight_category: formData.weightCategory,
       age_category: formData.ageCategory,
       gender: formData.gender,
+      round: formData.round || null,
 
       red_player: formData.redPlayer,
       blue_player: formData.bluePlayer,
@@ -243,16 +287,42 @@ const tournamentOptions = tournaments
   }
 };
 
-  const webInputStyle = {
-    width: '100%',
-    padding: tokens.spacing.sm + tokens.spacing.xs,
-    borderRadius: tokens.radius.sm,
-    border: `${tokens.layout.dividerHeight}px solid ${theme.colors.border}`,
-    fontSize: tokens.typography.sizes.small,
-    boxSizing: 'border-box' as any,
+  const stringToDate = (value?: string) => {
+    if (!value) return undefined;
+
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? undefined : date;
   };
 
+  const dateToString = (date: Date) => {
+    return date.toISOString().split('T')[0];
+  };
+
+  const stringToTime = (value?: string) => {
+  if (!value) return undefined;
+
+  const [hours, minutes] = value.split(':');
+
+  const date = new Date();
+  date.setHours(Number(hours));
+  date.setMinutes(Number(minutes));
+  date.setSeconds(0);
+  date.setMilliseconds(0);
+
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
+const timeToString = (date: Date) => {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+
+  return `${hours}:${minutes}`;
+};
+
+
   return (
+    <Modal visible={visible} transparent animationType="fade">
+    <View style={styles.overlay}>
     <View style={styles.wrapper(cardWidth)}>
       <Card variant="elevated">
         <View style={styles.cardContent(isMobile)}>
@@ -309,67 +379,34 @@ const tournamentOptions = tournaments
                     </Text>
                   )}
 
-                  <View style={styles.responsiveRow(isMobile)}>
+                  <View
+                    style={[
+                      styles.responsiveRow(isMobile),
+                      {
+                        zIndex: 999999,
+                        position: 'relative',
+                      },
+                    ]}
+                  >
                     <View style={styles.flexItem}>
-                      <Text style={styles.inputLabel(theme)}>Date</Text>
-
-                      {Platform.OS === 'web' ? (
-                        // @ts-ignore web only
-                        <input
-                          type="date"
-                          value={formData.matchDate}
-                          onChange={(e: any) =>
-                            update('matchDate', e.target.value)
-                          }
-                          style={webInputStyle}
-                        />
-                      ) : (
-                        <Input
-                          label="Date"
-                          placeholder="DD/MM/YYYY"
-                          value={formData.matchDate}
-                          onChangeText={(value: any) =>
-                            update('matchDate', value)
-                          }
-                        />
-                      )}
-
-                      {errors.matchDate && (
-                        <Text style={styles.errorText(theme)}>
-                          {errors.matchDate}
-                        </Text>
-                      )}
+                      <DatePicker
+                        label="Date"
+                        value={stringToDate(formData.matchDate)}
+                        error={errors.matchDate}
+                        onChange={(date) =>
+                          update('matchDate', dateToString(date))
+                        }
+                      />
                     </View>
 
                     <View style={styles.flexItem}>
-                      <Text style={styles.inputLabel(theme)}>Time</Text>
-
-                      {Platform.OS === 'web' ? (
-                        // @ts-ignore web only
-                        <input
-                          type="time"
-                          value={formData.matchTime}
-                          onChange={(e: any) =>
-                            update('matchTime', e.target.value)
-                          }
-                          style={webInputStyle}
-                        />
-                      ) : (
-                        <Input
-                          label="Time"
-                          placeholder="HH:MM"
-                          value={formData.matchTime}
-                          onChangeText={(value: any) =>
-                            update('matchTime', value)
-                          }
-                        />
-                      )}
-
-                      {errors.matchTime && (
-                        <Text style={styles.errorText(theme)}>
-                          {errors.matchTime}
-                        </Text>
-                      )}
+                      <TimePicker
+                        label="Time"
+                        value={formData.matchTime}
+                        onChange={(value) => update('matchTime', value)}
+                        placeholder="Select Time"
+                        error={errors.matchTime}
+                      />
                     </View>
                   </View>
 
@@ -409,6 +446,19 @@ const tournamentOptions = tournaments
                     </View>
                   </View>
 
+                  <Input
+                    label="Weight Category"
+                    placeholder="e.g. 57 kg, 65 kg"
+                    value={formData.weightCategory}
+                    onChangeText={(value: any) => update('weightCategory', value)}
+                  />
+
+                  {errors.weightCategory && (
+                    <Text style={styles.errorText(theme)}>
+                      {errors.weightCategory}
+                    </Text>
+                  )}
+
                   <Select
                     label="Age Category"
                     value={formData.ageCategory}
@@ -438,6 +488,27 @@ const tournamentOptions = tournaments
                   {errors.ageCategory && (
                     <Text style={styles.errorText(theme)}>
                       {errors.ageCategory}
+                    </Text>
+                  )}
+
+                  <Select
+                    label="Round"
+                    value={formData.round}
+                    onChange={(value: any) => update('round', value)}
+                    options={[
+                      { label: 'Round 1', value: 'r1' },
+                      { label: 'Round 2', value: 'r2' },
+                      { label: 'Round 3', value: 'r3' },
+                      { label: 'Round 4', value: 'r4' },
+                      { label: 'Quarter Final', value: 'qf' },
+                      { label: 'Semi Final', value: 'sf' },
+                      { label: 'Final', value: 'final' },
+                    ]}
+                  />
+
+                  {errors.round && (
+                    <Text style={styles.errorText(theme)}>
+                      {errors.round}
                     </Text>
                   )}
 
@@ -568,10 +639,20 @@ const tournamentOptions = tournaments
         </View>
       </Card>
     </View>
+    </View>
+    </Modal>
   );
 }
 
 const styles = {
+  overlay: {
+    flex: 1,
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    padding: 20,
+  },
+
   wrapper: (cardWidth: DimensionValue) => ({
     width: cardWidth,
     alignSelf: 'center' as const,

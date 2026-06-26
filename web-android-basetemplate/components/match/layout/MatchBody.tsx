@@ -1,107 +1,112 @@
 import React, { useMemo, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import {
+  Platform,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 
 import { MOVE_IMAGES } from '@/components/constants/moveImages';
 import { PointType, SCORING_MOVES } from '@/components/constants/scoringMoves';
 import MatchSidePanel from '@/components/match/side-panel/MatchSidePanel';
 import { MatchEvent, Wrestler } from '@/components/match/types/match.types';
 import { useTheme } from '@/theme/themeContext';
-import CustomMoveModal from '../scoring/CustomMoveModal';
-import MoveSelector from '../scoring/MoveSelector';
-import PointTypeSelector from '../scoring/PointTypeSelector';
-import RemarksInput from '../scoring/RemarksInput';
-import ScoreSelector from '../scoring/ScoreSelector';
-import ScoringStatus from '../scoring/ScoringStatus';
+
+import CustomMoveModal from '@/components/match/scoring/CustomMoveModal';
+import MoveSelector from '@/components/match/scoring/MoveSelector';
+import PointTypeSelector from '@/components/match/scoring/PointTypeSelector';
+import RemarksInput from '@/components/match/scoring/RemarksInput';
+import ScoreSelector from '@/components/match/scoring/ScoreSelector';
+import ScoringStatus from '@/components/match/scoring/ScoringStatus';
 
 type Props = {
   selectedWrestler: Wrestler | null;
   logs: MatchEvent[];
   running: boolean;
+  timerString: string;
+  session: number;
   onAddEvent: (event: MatchEvent) => void;
 };
-
 
 export default function MatchBody({
   selectedWrestler,
   logs,
   running,
+  timerString,
+  session,
   onAddEvent,
 }: Props) {
   const theme = useTheme();
-  const styles = createStyles(theme);
 
   const [selectedType, setSelectedType] =
     useState<PointType>('ATTACKING');
-
-  const [selectedMove, setSelectedMove] =
-    useState<string | null>(null);
-
-  const [selectedPoints, setSelectedPoints] =
-    useState<number | null>(null);
-
+  const [selectedMove, setSelectedMove] = useState<string | null>(null);
+  const [selectedPoints, setSelectedPoints] = useState<number | null>(null);
   const [customMove, setCustomMove] = useState('');
   const [remarks, setRemarks] = useState('');
-  const [customMoveModalOpen, setCustomMoveModalOpen] =
-    useState(false);
-
+  const [customMoveModalOpen, setCustomMoveModalOpen] = useState(false);
   const [movesData, setMovesData] =
     useState<Record<PointType, string[]>>(SCORING_MOVES);
 
-  const currentMoves = movesData[selectedType];
+  const currentMoves =
+    movesData[selectedType] || SCORING_MOVES[selectedType] || [];
+
+  const isDisqualificationType = selectedType === 'DISQUALIFICATION';
+  const isVictoryType =
+    selectedType === 'VICTORY' || isDisqualificationType;
+
+  // 🎯 Wrestler theme
+  const activeTheme = useMemo(() => {
+    if (!selectedWrestler) {
+      return {
+        bg: theme.colors.surface,
+        border: theme.colors.border,
+        text: theme.colors.textPrimary,
+      };
+    }
+
+    const isRed = selectedWrestler === 'RED';
+
+    return {
+      bg: isRed
+        ? 'rgba(239, 68, 68, 0.12)'
+        : 'rgba(99, 102, 241, 0.12)',
+      border: isRed ? '#EF4444' : '#6366F1',
+      text: isRed ? '#EF4444' : '#6366F1',
+    };
+  }, [selectedWrestler, theme]);
 
   const canSave = useMemo(() => {
-    return (
-      selectedWrestler !== null &&
-      selectedMove !== null &&
-      selectedPoints !== null
-    );
-  }, [selectedWrestler, selectedMove, selectedPoints]);
-
-  const selectType = (type: PointType) => {
-    setSelectedType(type);
-    setSelectedMove(null);
-    setSelectedPoints(null);
-  };
-
-  const addCustomMove = () => {
-    const value = customMove.trim();
-
-    if (!value) return;
-
-    setMovesData((prev) => ({
-      ...prev,
-      [selectedType]: [...prev[selectedType], value],
-    }));
-
-    setSelectedMove(value);
-    setCustomMove('');
-  };
+    if (!selectedWrestler) return false;
+    if (isDisqualificationType) return true;
+    if (!selectedMove) return false;
+    if (selectedType === 'VICTORY') return true;
+    return selectedPoints !== null;
+  }, [
+    selectedWrestler,
+    selectedMove,
+    selectedPoints,
+    selectedType,
+    isDisqualificationType,
+  ]);
 
   const saveEvent = () => {
     if (!running) {
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.alert('Start the timer before awarding points');
-      }
-
+      if (Platform.OS === 'web') window.alert('Start timer first');
       return;
     }
 
-    if (
-      !canSave ||
-      !selectedWrestler ||
-      !selectedMove ||
-      selectedPoints === null
-    ) {
-      return;
-    }
+    if (!selectedWrestler) return;
 
     onAddEvent({
       id: Date.now().toString(),
       wrestler: selectedWrestler,
       type: selectedType,
-      move: selectedMove,
-      points: selectedPoints,
+      move: isDisqualificationType ? 'Disqualification' : selectedMove || '',
+      points: isVictoryType ? 0 : selectedPoints || 0,
       remarks,
+      session,
+      time: timerString,
     });
 
     setSelectedMove(null);
@@ -109,53 +114,158 @@ export default function MatchBody({
     setRemarks('');
   };
 
+  const handleAddCustomMove = () => {
+    const moveName = customMove.trim();
+    if (!moveName || isDisqualificationType) return;
+    const existingMove = currentMoves.find(
+      (move) => move.toLowerCase() === moveName.toLowerCase()
+    );
+
+    setMovesData((prev) => {
+      const moves = prev[selectedType] || [];
+      const alreadyExists = moves.some(
+        (move) => move.toLowerCase() === moveName.toLowerCase()
+      );
+
+      if (alreadyExists) return prev;
+
+      return {
+        ...prev,
+        [selectedType]: [...moves, moveName],
+      };
+    });
+
+    setSelectedMove(existingMove || moveName);
+    setCustomMove('');
+    setCustomMoveModalOpen(false);
+  };
+
   return (
-    <View style={styles.container}>
-      <View style={styles.scoringArea}>
-        <View style={styles.panel}>
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        paddingTop: theme.spacing.md,
+        backgroundColor: theme.colors.matchScreen.headerColor,
+      }}
+    >
+      {/* LEFT CARD */}
+      <View style={{ flex: 1, marginLeft: theme.spacing.sm }}>
+        <View
+          style={{
+            flex: 1,
+            padding: theme.spacing.md,
+            borderRadius: theme.radius.lg,
+            backgroundColor: theme.colors.matchScreen.scoreboard.bg,
+            borderWidth: 1,
+            borderTopWidth: 3,
+            borderColor: theme.colors.matchScreen.scoreboard.border,
+            borderTopColor: selectedWrestler === 'RED'
+              ? theme.colors.error
+              : selectedWrestler === 'BLUE'
+              ? theme.colors.primary
+              : theme.colors.border,
+            flexDirection: 'column',
+            ...theme.shadow.medium,
+          }}
+        >
+          {/* TOP STATUS */}
           <ScoringStatus
             selectedWrestler={selectedWrestler}
             selectedMove={selectedMove}
-            selectedPoints={selectedPoints}
+            selectedPoints={isVictoryType ? 0 : selectedPoints}
           />
 
-          <Text style={styles.sectionTitle}>Point Type</Text>
+          {/* SCROLLABLE MIDDLE SECTION */}
+          <ScrollView
+            style={{ flex: 1 }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingBottom: theme.spacing.md,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 6 }}>
+              <View style={{ width: 3, height: 12, borderRadius: 2, backgroundColor: activeTheme.border }} />
+              <Text style={{ color: theme.colors.textSecondary, fontSize: theme.typography.sizes.caption, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>Point Type</Text>
+            </View>
 
-          <PointTypeSelector
-            selectedType={selectedType}
-            onSelect={selectType}
-          />
+            <PointTypeSelector
+              selectedType={selectedType}
+              onSelect={setSelectedType}
+              activeStyle={activeTheme}
+            />
 
-          <Text style={styles.sectionTitle}>Select Move</Text>
+            {!isDisqualificationType && (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 6 }}>
+                  <View style={{ width: 3, height: 12, borderRadius: 2, backgroundColor: activeTheme.border }} />
+                  <Text style={{ color: theme.colors.textSecondary, fontSize: theme.typography.sizes.caption, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>Select Move</Text>
+                </View>
 
-          <MoveSelector
-            moves={currentMoves}
-            selectedMove={selectedMove}
-            moveImages={MOVE_IMAGES}
-            onSelect={setSelectedMove}
-            onAddCustom={() => setCustomMoveModalOpen(true)}
-          />
+                <MoveSelector
+                  moves={currentMoves}
+                  selectedMove={selectedMove}
+                  moveImages={MOVE_IMAGES}
+                  onSelect={setSelectedMove}
+                  onAddCustom={() => setCustomMoveModalOpen(true)}
+                  activeStyle={activeTheme}
+                />
+              </>
+            )}
 
-          <Text style={styles.sectionTitle}>Select Score</Text>
+          </ScrollView>
 
-          <ScoreSelector
-            selectedPoints={selectedPoints}
-            onSelect={setSelectedPoints}
-          />
+          <View
+            style={{
+              paddingTop: theme.spacing.sm,
+              borderTopWidth: 1,
+              borderTopColor: theme.colors.border,
+            }}
+          >
+            {!isVictoryType && (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 6 }}>
+                  <View style={{ width: 3, height: 12, borderRadius: 2, backgroundColor: activeTheme.border }} />
+                  <Text style={{ color: theme.colors.textSecondary, fontSize: theme.typography.sizes.caption, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>Select Score</Text>
+                </View>
 
-          <Text style={styles.sectionTitle}>Remarks</Text>
+                <ScoreSelector
+                  selectedPoints={selectedPoints}
+                  onSelect={setSelectedPoints}
+                  activeStyle={activeTheme}
+                />
+              </>
+            )}
 
-          <RemarksInput
-            value={remarks}
-            onChangeText={setRemarks}
-            canSave={canSave}
-            onSave={saveEvent}
-          />
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: isVictoryType ? 0 : theme.spacing.sm, marginBottom: 6, gap: 6 }}>
+              <View style={{ width: 3, height: 12, borderRadius: 2, backgroundColor: activeTheme.border }} />
+              <Text style={{ color: theme.colors.textSecondary, fontSize: theme.typography.sizes.caption, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>Remarks</Text>
+            </View>
+
+            <RemarksInput
+              value={remarks}
+              onChangeText={setRemarks}
+              canSave={canSave}
+              onSave={saveEvent}
+              activeStyle={activeTheme}
+            />
+          </View>
         </View>
       </View>
 
-      <MatchSidePanel logs={logs} />
+      {/* RIGHT PANEL (FIXED WIDTH) */}
+      <View
+        style={{
+          width: 320,
+          flexShrink: 0,
+          alignSelf: 'stretch',
+        }}
+      >
+        <MatchSidePanel logs={logs} />
+      </View>
 
+      {/* MODAL */}
       <CustomMoveModal
         visible={customMoveModalOpen}
         value={customMove}
@@ -164,46 +274,8 @@ export default function MatchBody({
           setCustomMove('');
           setCustomMoveModalOpen(false);
         }}
-        onAdd={() => {
-          addCustomMove();
-          setCustomMoveModalOpen(false);
-        }}
+        onAdd={handleAddCustomMove}
       />
     </View>
   );
 }
-
-const createStyles = (theme: any) => ({
-  container: {
-    flex: 1,
-    flexDirection: 'row' as const,
-    alignItems: 'stretch' as const,
-    gap: theme.spacing.md,
-    paddingTop: theme.spacing.md,
-    overflow: 'hidden' as const,
-  },
-
-  scoringArea: {
-    flex: 1,
-    minWidth: 0,
-    marginHorizontal: theme.spacing.sm,
-  },
-
-  panel: {
-    flex: 1,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
-    overflow: 'hidden' as const,
-    backgroundColor: theme.colors.surface,
-    ...theme.shadow.medium,
-  },
-
-  sectionTitle: {
-    fontWeight: '700' as const,
-    marginTop: theme.spacing.sm,
-    marginBottom: theme.spacing.sm,
-    color: theme.colors.textPrimary,
-    fontSize: theme.typography.small,
-    fontFamily: theme.typography.fontFamily,
-  },
-});

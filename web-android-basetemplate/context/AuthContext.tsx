@@ -11,6 +11,7 @@ type AuthContextType = {
   isLoggedIn: boolean;
   loading: boolean;
   role: string | null;
+  user: any;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -18,6 +19,26 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType>(
   {} as AuthContextType
 );
+
+const normalizeRole = (user: any) => {
+  const roleValue =
+    user?.role ||
+    user?.role_name ||
+    user?.roleName;
+
+  if (!roleValue) return null;
+
+  if (typeof roleValue === 'string') {
+    return roleValue;
+  }
+
+  return (
+    roleValue?.role_name ||
+    roleValue?.name ||
+    roleValue?.role ||
+    null
+  );
+};
 
 export function AuthProvider({
   children,
@@ -27,6 +48,7 @@ export function AuthProvider({
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(true);
   const [role, setRole] = useState<string | null>(null);
+  const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
     checkAuth();
@@ -35,13 +57,15 @@ export function AuthProvider({
   const checkAuth = async () => {
     try {
       const authenticated = await AuthService.isAuthenticated();
-      const user = await AuthService.getUser();
+      const storedUser = await AuthService.getUser();
 
       setIsLoggedIn(authenticated);
-      setRole(user?.role || user?.role_name || null);
+      setUser(storedUser);
+      setRole(normalizeRole(storedUser));
     } catch (err) {
       console.log(err);
       setIsLoggedIn(false);
+      setUser(null);
       setRole(null);
     } finally {
       setLoading(false);
@@ -54,16 +78,21 @@ export function AuthProvider({
   ) => {
     await AuthService.login(email, password);
 
-    const user = await AuthService.getUser();
+    const loggedUser = await AuthService.getUser();
+
+    console.log('LOGGED IN USER:', loggedUser);
+    console.log('NORMALIZED ROLE:', normalizeRole(loggedUser));
 
     setIsLoggedIn(true);
-    setRole(user?.role || user?.role_name || null);
+    setUser(loggedUser);
+    setRole(normalizeRole(loggedUser));
   };
 
   const logout = async () => {
     await AuthService.logout();
 
     setIsLoggedIn(false);
+    setUser(null);
     setRole(null);
   };
 
@@ -73,6 +102,7 @@ export function AuthProvider({
         isLoggedIn,
         loading,
         role,
+        user,
         login,
         logout,
       }}

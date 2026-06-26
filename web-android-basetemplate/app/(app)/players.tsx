@@ -160,15 +160,12 @@ export default function PlayersScreen() {
         </View>
       </ScrollView>
 
-      {openModal && 
-        <View style={styles.modalOverlay}>
-          <CreatePlayerModal
-            onSave={handleSave}
-            onClose={closeModal}
-            initialData={editingPlayer}
-          />
-        </View>
-      }
+      <CreatePlayerModal
+        visible={openModal}
+        onSave={handleSave}
+        onClose={closeModal}
+        initialData={editingPlayer}
+      />
     </View>
   );
 }
