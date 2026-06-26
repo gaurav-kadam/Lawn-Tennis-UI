@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -16,6 +17,7 @@ import RadioGroup from '../ui/RadioGroup';
 import Select from '../ui/Select';
 
 export default function CreatePlayerModal({
+  visible = true,
   onClose,
   onSave,
   initialData,
@@ -136,6 +138,8 @@ else if (Number.isNaN(Number(formData.weight))) stepErrors.weight = 'Weight must
   };
 
   return (
+    <Modal visible={visible} transparent animationType="fade">
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.45)', padding: 20 }}>
     <View style={{ width: cardWidth, alignSelf: 'center' }}>
       <Card variant="elevated">
         <View
@@ -337,5 +341,7 @@ else if (Number.isNaN(Number(formData.weight))) stepErrors.weight = 'Weight must
         </View>
       </Card>
     </View>
+    </View>
+    </Modal>
   );
 }

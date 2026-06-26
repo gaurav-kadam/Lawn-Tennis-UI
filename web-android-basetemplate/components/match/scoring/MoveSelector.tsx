@@ -9,6 +9,11 @@ type Props = {
   moveImages: Record<string, any>;
   onSelect: (move: string) => void;
   onAddCustom: () => void;
+  activeStyle?: {
+    bg: string;
+    border: string;
+    text: string;
+  };
 };
 
 export default function MoveSelector({
@@ -17,8 +22,15 @@ export default function MoveSelector({
   moveImages,
   onSelect,
   onAddCustom,
+  activeStyle,
 }: Props) {
   const theme = useTheme();
+
+  const moveChipStyle = {
+    flexGrow: 0,
+    width: 150,
+    minHeight: 44,
+  };
 
   return (
     <View
@@ -37,6 +49,8 @@ export default function MoveSelector({
           image={moveImages[move]}
           active={selectedMove === move}
           onPress={() => onSelect(move)}
+          activeStyle={activeStyle}
+          style={moveChipStyle}
         />
       ))}
 
@@ -44,6 +58,14 @@ export default function MoveSelector({
         label="+"
         active={false}
         onPress={onAddCustom}
+        activeStyle={activeStyle}
+        style={{
+          flexGrow: 0,
+          width: 44,
+          minWidth: 44,
+          minHeight: 44,
+          paddingHorizontal: 0,
+        }}
       />
     </View>
   );

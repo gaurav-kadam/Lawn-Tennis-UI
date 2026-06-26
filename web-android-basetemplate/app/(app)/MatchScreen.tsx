@@ -4,9 +4,8 @@ import {
   useMatchSession,
   useMatchTimer,
 } from '@/components/match';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useLocalSearchParams } from 'expo-router';
-import React from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { MatchAgeCategory } from '@/components/match/constants/matchConfig';
@@ -15,12 +14,22 @@ import MatchBody from '@/components/match/layout/MatchBody';
 import SessionEndModal from '@/components/match/session/SessionEndModal';
 import MatchResultModal from '@/components/results/MatchResultModal';
 import { createKustiLog } from '@/services/kustiLogApi';
+import { useFullscreenStore } from '@/stores/fullscreen.store';
 import { useTheme } from '@/theme/themeContext';
 import { checkInstantVictory } from '@/utils/matchVictoryLogic';
 
 export default function MatchScreen() {
   const theme = useTheme();
   const params = useLocalSearchParams();
+  const router = useRouter();
+
+  const { setFullscreen } = useFullscreenStore();
+
+  useEffect(() => {
+    setFullscreen(true);
+
+    return () => setFullscreen(false);
+  }, []);
 
   const rawAgeCategory = params.ageCategory as string;
 
@@ -76,12 +85,16 @@ export default function MatchScreen() {
 
   const handleAddEvent = async (event: MatchEvent) => {
     const nextRedScore =
-      event.wrestler === 'RED'
+      event.type === 'PENALTY' && event.wrestler === 'BLUE'
+        ? score.redScore + event.points
+        : event.type !== 'PENALTY' && event.wrestler === 'RED'
         ? score.redScore + event.points
         : score.redScore;
 
     const nextBlueScore =
-      event.wrestler === 'BLUE'
+      event.type === 'PENALTY' && event.wrestler === 'RED'
+        ? score.blueScore + event.points
+        : event.type !== 'PENALTY' && event.wrestler === 'BLUE'
         ? score.blueScore + event.points
         : score.blueScore;
 
@@ -121,22 +134,18 @@ export default function MatchScreen() {
     }
 
     try {
-      const token = await AsyncStorage.getItem('access_token');
-
-      await createKustiLog(
-        {
-          session: session.session,
-          time: timer.timerText,
-          wrestler: event.wrestler || '',
-          move: event.move || '',
-          points: event.points || 0,
-          point_type: event.type || '',
-          remarks: event.remarks || '',
-          red_score: nextRedScore,
-          blue_score: nextBlueScore,
-        },
-        token || undefined
-      );
+      await createKustiLog({
+        match_id: matchId,
+        session: session.session,
+        time: timer.timerText,
+        wrestler: event.wrestler || '',
+        move: event.move || '',
+        points: event.points || 0,
+        point_type: event.type || '',
+        remarks: event.remarks || '',
+        red_score: nextRedScore,
+        blue_score: nextBlueScore,
+      });
 
       console.log('Kusti log saved to backend');
     } catch (error) {
@@ -186,15 +195,19 @@ export default function MatchScreen() {
     session.setShowResultModal(false);
   };
 
+  const handleBackToMatches = () => {
+    router.replace('/matches');
+  };
+
   return (
     <View
       style={{
         flex: 1,
-        overflow: 'hidden',
         backgroundColor: theme.colors.surface,
       }}
     >
-      <View style={{ zIndex: 10, width: '100%', position: 'relative' }}>
+      {/* HEADER - FIXED */}
+      <View style={{ zIndex: 10 }}>
         <MatchHeader
           redPlayerName={redPlayerName}
           bluePlayerName={bluePlayerName}
@@ -214,17 +227,23 @@ export default function MatchScreen() {
           timerText={timer.timerText}
           isTimerRunning={timer.running}
           onToggleTimer={handleToggleTimer}
+          onBackToMatches={handleBackToMatches}
         />
       </View>
 
-      <MatchBody
-        selectedWrestler={score.selectedWrestler}
-        logs={score.logs}
-        running={timer.running}
-        timerString={timer.timerText} // <-- Passed down running clock state text here
-        onAddEvent={handleAddEvent}
-      />
+      {/* BODY */}
+      <View style={{ flex: 1 }}>
+        <MatchBody
+          selectedWrestler={score.selectedWrestler}
+          logs={score.logs}
+          running={timer.running}
+          timerString={timer.timerText}
+          session={session.session}
+          onAddEvent={handleAddEvent}
+        />
+      </View>
 
+      {/* MODALS */}
       <SessionEndModal
         visible={session.sessionModalOpen}
         session={session.session}
@@ -243,6 +262,7 @@ export default function MatchScreen() {
         bluePlayerName={bluePlayerName}
         logs={score.logs}
         onClose={handleCloseResult}
+        onExit={handleBackToMatches}
       />
     </View>
   );

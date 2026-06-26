@@ -4,6 +4,7 @@ import { Modal, ScrollView, Text, View } from 'react-native';
 import Button from '@/components/ui/Button';
 import { useTheme } from '@/theme/themeContext';
 import { exportScoreSheetExcel } from '@/utils/exportScoreSheetExcel';
+import { downloadScoreSheetPDF } from '@/utils/pdfGenerator';
 
 import { ScoreSheetData } from './scoreSheet.types';
 
@@ -45,12 +46,13 @@ export default function ScoreSheetPreview({ visible, data, onClose }: Props) {
   const displayFinishTime = data.finishTime || generatedTime;
 
   const handleExportExcel = async () => {
-    // Inject the fallback time into excel export if missing
-    const exportData = {
-      ...data,
-      finishTime: data.finishTime || displayFinishTime,
-    };
+    const exportData = { ...data, finishTime: data.finishTime || displayFinishTime };
     await exportScoreSheetExcel(exportData);
+  };
+
+  const handleDownloadPDF = () => {
+    const pdfData = { ...data, finishTime: data.finishTime || displayFinishTime };
+    downloadScoreSheetPDF(pdfData, []);
   };
 
   const Box = ({
@@ -347,6 +349,10 @@ export default function ScoreSheetPreview({ visible, data, onClose }: Props) {
           >
             <View style={{ flex: 1 }}>
               <Button title="Export Excel" variant="primary" onPress={handleExportExcel} />
+            </View>
+
+            <View style={{ flex: 1 }}>
+              <Button title="Download PDF" variant="primary" onPress={handleDownloadPDF} />
             </View>
 
             <View style={{ flex: 1 }}>

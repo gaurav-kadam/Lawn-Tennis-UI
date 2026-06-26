@@ -70,7 +70,8 @@ export default function MatchCardList({
                 const isCompleted =
                   match.is_completed === true ||
                   match.is_completed === 1 ||
-                  match.is_completed === '1';
+                  match.is_completed === '1' ||
+                  Boolean(match.winner);
 
                 return (
                   <TouchableOpacity

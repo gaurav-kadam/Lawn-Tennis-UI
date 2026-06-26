@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import {
+  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -18,6 +19,7 @@ import Select from '../ui/Select';
 import { useTheme } from '../../theme/themeContext';
 
 export default function AddTournamentModal({
+  visible = true,
   onClose,
   onSave,
   initialData,
@@ -129,6 +131,8 @@ export default function AddTournamentModal({
   };
 
   return (
+    <Modal visible={visible} transparent animationType="fade">
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.45)', padding: 20 }}>
     <View style={{ width: cardWidth, alignSelf: 'center' }}>
       <Card variant="elevated">
         <View
@@ -361,5 +365,7 @@ export default function AddTournamentModal({
         </View>
       </Card>
     </View>
+    </View>
+    </Modal>
   );
 }

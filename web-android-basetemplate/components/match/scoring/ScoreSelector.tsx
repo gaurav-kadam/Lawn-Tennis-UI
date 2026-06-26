@@ -7,11 +7,19 @@ import { useTheme } from '@/theme/themeContext';
 type Props = {
   selectedPoints: number | null;
   onSelect: (points: number) => void;
+
+  // ✅ ADDED
+  activeStyle?: {
+    bg: string;
+    border: string;
+    text: string;
+  };
 };
 
 export default function ScoreSelector({
   selectedPoints,
   onSelect,
+  activeStyle,
 }: Props) {
   const theme = useTheme();
 
@@ -21,16 +29,20 @@ export default function ScoreSelector({
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: theme.spacing.sm,
+        width: '100%',
       }}
     >
-      {SCORE_OPTIONS.filter((points) => points !== 3).map((points) => (
-        <MatchChip
-          key={points}
-          label={points}
-          active={selectedPoints === points}
-          onPress={() => onSelect(points)}
-        />
-      ))}
+      {SCORE_OPTIONS
+        .filter((points) => points !== 3)
+        .map((points) => (
+          <MatchChip
+            key={points}
+            label={points}
+            active={selectedPoints === points}
+            onPress={() => onSelect(points)}
+            activeStyle={activeStyle}
+          />
+        ))}
     </View>
   );
 }

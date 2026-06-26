@@ -23,6 +23,7 @@ type Props = {
   bluePlayerName: string;
   logs: MatchEvent[];
   onClose: () => void;
+  onExit?: () => void;
 };
 
 export default function MatchResultModal({
@@ -36,6 +37,7 @@ export default function MatchResultModal({
   bluePlayerName,
   logs,
   onClose,
+  onExit,
 }: Props) {
   const theme = useTheme();
 
@@ -88,40 +90,62 @@ export default function MatchResultModal({
       winner,
       finishTime,
       resultType,
+      victoryText,
     }),
-    [results, redTotal, blueTotal, winner, classification, resultType, matchNo, redPlayerName, bluePlayerName, finishTime]
+    [results, redTotal, blueTotal, winner, classification, resultType, matchNo, redPlayerName, bluePlayerName, finishTime, victoryText]
   );
 
   useEffect(() => {
-    const saveScoreSheet = async () => {
+    const saveAndComplete = async () => {
       if (!visible || saved || !matchId) return;
+      setSaved(true); // prevent double-run regardless of success/failure
+
+      // 1. Mark match as complete in the DB immediately when result shows
       try {
-        const payload = {
-          match_id: matchId,
-          match_no: matchNo,
-          winner,
-          victory_type: autoVictory?.victoryType || 'POINTS',
-          classification_code: resultType,
+        await matchService.completeMatch(matchId, {
+          winner: winner || '',
           red_total: redTotal,
           blue_total: blueTotal,
-          score_json: {
-            match: { match_id: matchId, match_no: matchNo, court_no: courtNo },
-            players: {
-              red: { name: redPlayerName, total: redTotal, classification_points: classification.redClassificationPoints },
-              blue: { name: bluePlayerName, total: blueTotal, classification_points: classification.blueClassificationPoints },
-            },
-            sessions: results,
-            result: { winner, victory_type: autoVictory?.victoryType || 'POINTS', victory_text: victoryText, classification_code: resultType, finish_time: finishTime },
-            logs,
-          },
+        });
+      } catch (error) {
+        console.log('Failed to complete match:', error);
+      }
+
+      // 2. Save score sheet
+      try {
+        const scorePayload = {
+          match_id: matchId,
+          match_no: matchNo,
+          court_no: courtNo,
+
+          red_name: redPlayerName,
+          blue_name: bluePlayerName,
+
+          red_period1: results[0]?.redScore ?? 0,
+          red_period2: results[1]?.redScore ?? 0,
+          blue_period1: results[0]?.blueScore ?? 0,
+          blue_period2: results[1]?.blueScore ?? 0,
+
+          red_total: redTotal,
+          blue_total: blueTotal,
+
+          red_classification_points: classification.redClassificationPoints,
+          blue_classification_points: classification.blueClassificationPoints,
+
+          winner,
+          victory_type: autoVictory?.victoryType || 'POINTS',
+          victory_text: victoryText,
+          classification_code: resultType,
+          finish_time: finishTime,
+
+          logs,
         };
-        await scoreSheetService.createScoreSheet(payload);
-        setSaved(true);
+        await scoreSheetService.createScoreSheet(scorePayload);
       } catch (error) {
         console.log('Failed to save score sheet:', error);
       }
     };
-    saveScoreSheet();
+    saveAndComplete();
   }, [visible]);
 
   return (
@@ -143,34 +167,26 @@ export default function MatchResultModal({
               ))}
             </View>
 
-            <View style={{ flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.xl }}>
-              <View style={{ flex: 1.2 }}>
+            <View style={{ flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.xl, flexWrap: 'wrap' }}>
+              <View style={{ flex: 1.2, minWidth: 140 }}>
                 <Button
                   title="View Score Sheet"
                   variant="primary"
-                  onPress={async () => {
-                    try {
-                      if (matchId) await matchService.completeMatch(matchId);
-                      setScoreSheetOpen(true);
-                    } catch (error) {
-                      setScoreSheetOpen(true);
-                    }
-                  }}
+                  onPress={() => setScoreSheetOpen(true)}
                 />
               </View>
 
-              {/* NEW ADDITION: Print/Download PDF Button */}
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 130 }}>
                 <Button
                   title="Download PDF"
-                  variant="danger" // 👈 Change to a valid configured variant
+                  variant="danger"
                   style={{ backgroundColor: '#EF4444' }}
                   onPress={() => downloadScoreSheetPDF(scoreSheetData, logs)}
                 />
               </View>
 
-              <View style={{ flex: 0.8 }}>
-                <Button title="Close" variant="outline" onPress={onClose} />
+              <View style={{ flex: 0.8, minWidth: 100 }}>
+                <Button title="Exit" variant="outline" onPress={onExit ?? onClose} />
               </View>
             </View>
           </View>

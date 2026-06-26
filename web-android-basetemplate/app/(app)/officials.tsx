@@ -171,28 +171,12 @@ export default function OfficialsScreen() {
         </View>
       </ScrollView>
   
-  {openModal && 
-      
-        <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: 'transparent',
-            justifyContent: 'center',
-            alignItems: 'center',
-            zIndex: 1000,
-          }}
-        >
-          <AddOfficialModal
-            onSave={handleSave}
-            onClose={closeModal}
-            initialData={editingOfficial}
-          />
-        </View>
-      }
+  <AddOfficialModal
+    visible={openModal}
+    onSave={handleSave}
+    onClose={closeModal}
+    initialData={editingOfficial}
+  />
     </View>
   );
 }

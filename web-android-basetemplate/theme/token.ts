@@ -23,7 +23,6 @@ export const tokens = {
       blueTeam: '#1D4ED8',
     },
 
-   
     actions: {
       saveBg: '#DCFCE7',
       saveText: '#15803D',
@@ -33,26 +32,26 @@ export const tokens = {
     },
 
     matchScreen: {
-      headerColor: '#0F172A',
-      shade1: '#f7e11e', 
+      headerColor: '#F8FAFC',
+      shade1: '#F1F5F9',
+      sidePanel1: '#F8FAFC',
       PlayerColumn: '#6892f5',
       sidePanel: '#9caacc',
-      sidePanel1: '#b1b1b1',
       courtColor: {
         region1: '#6ce439',
         region2: '#d9e854',
         region3: '#e84837',
       },
-     
+
       scoreboard: {
-        border: '#334155',
-        bg: '#0F172A',
-        headerBg: '#1E293B',
-        headerText: '#94A3B8',
-        teamA: '#22C55E',
+        border: '#E2E8F0',
+        bg: '#FFFFFF',
+        headerBg: '#F1F5F9',
+        headerText: '#64748B',
+        teamA: '#EF4444',
         teamB: '#6366F1',
-      }
-    }
+      },
+    },
   },
 
   typography: {
@@ -63,23 +62,23 @@ export const tokens = {
       h2: 22,
       h3: 18,
       body: 16,
-      scoreHUD: 26,         // Large scores in HUD center
+      scoreHUD: 26,
       playerNumber: 15,
       small: 14,
-      tableText: 13,        
+      tableText: 13,
       badge: 12,
       cooldownTimer: 11,
-      inputMini: 11,        
+      inputMini: 11,
       caption: 12,
-      miniLabel: 10,        // Mini sub labels like HOME/AWAY/Scoreboard
-      tableCell: 9,         // Scoreboard grid dimensions
+      miniLabel: 10,
+      tableCell: 9,
     },
 
     weights: {
-      regular: '400',
-      medium: '600',
-      bold: '700',
-      heavy: '800',
+      regular: '400' as const,
+      medium: '600' as const,
+      bold: '700' as const,
+      heavy: '800' as const,
     },
   },
 
@@ -107,7 +106,6 @@ export const tokens = {
     flexFull: 1,
     elevationMultiplier: 2.5,
 
-    // Match Screen Header 
     header: {
       height: 90,
       actionBlockWidth: 160,
@@ -132,10 +130,10 @@ export const tokens = {
     },
 
     playerBadge: {
-      containerWidth: 48,  
-      buttonSize: 37,      
-      stackRowGap: 1,      
-      cooldownSpacing: 1,  
+      containerWidth: 48,
+      buttonSize: 37,
+      stackRowGap: 1,
+      cooldownSpacing: 1,
       activeOpacity: 1,
       disabledOpacity: 0.75,
     },
@@ -150,7 +148,7 @@ export const tokens = {
       actionBtnMinWidth: 70,
       exportBtnMinWidth: 130,
       exportBtnPaddingOffset: 4,
-    }
+    },
   },
 
   shadow: {

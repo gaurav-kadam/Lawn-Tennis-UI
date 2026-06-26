@@ -58,15 +58,21 @@ export default function Select({
       {options.map((item: any) => (
         <Pressable
           key={item.value}
+          disabled={item.disabled}
           onPress={() => {
+            if (item.disabled) return;
             onChange(item.value);
             setOpen(false);
           }}
           style={{
             padding: theme.spacing.md,
+            opacity: item.disabled ? 0.4 : 1,
+            backgroundColor: item.disabled ? theme.colors.background : 'transparent',
           }}
         >
-          <Text>{item.label}</Text>
+          <Text style={{ color: item.disabled ? theme.colors.textSecondary : theme.colors.textPrimary }}>
+            {item.label}
+          </Text>
         </Pressable>
       ))}
     </ScrollView>

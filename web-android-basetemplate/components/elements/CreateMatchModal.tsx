@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import {
   DimensionValue,
+  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -29,12 +30,14 @@ const FIELD_ROW_GAP = 12;
 const STEP_COUNT = 3;
 
 export default function CreateMatchModal({
+  visible = true,
   onClose,
   onSave,
   initialData,
   players = [],
   officials = [],
   tournaments = [],
+  allMatches = [],
 }: any) {
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
@@ -50,11 +53,8 @@ export default function CreateMatchModal({
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState<any>({});
 
-  const [formData, setFormData] = useState({
-   tournamentId: initialData?.tournament_id
-   ? String(initialData.tournament_id)
-   : '',
-
+  const buildFormData = () => ({
+    tournamentId: initialData?.tournament_id ? String(initialData.tournament_id) : '',
     matchDate: initialData?.matchDate || '',
     matchTime: initialData?.matchTime || '',
     courtNo: initialData?.courtNo || '',
@@ -62,18 +62,23 @@ export default function CreateMatchModal({
     weightCategory: initialData?.weight_category || '',
     ageCategory: initialData?.ageCategory || 'OPEN',
     gender: initialData?.gender || 'Men',
+    round: initialData?.round || '',
     redPlayer: initialData?.redPlayer || '',
     bluePlayer: initialData?.bluePlayer || '',
-    digitalScorer: initialData?.digital_scorer_id
-      ? String(initialData.digital_scorer_id)
-      : '',
-    referee1: initialData?.referee_1_id
-      ? String(initialData.referee_1_id)
-      : '',
-    referee2: initialData?.referee_2_id
-      ? String(initialData.referee_2_id)
-      : '',
+    digitalScorer: initialData?.digital_scorer_id ? String(initialData.digital_scorer_id) : '',
+    referee1: initialData?.referee_1_id ? String(initialData.referee_1_id) : '',
+    referee2: initialData?.referee_2_id ? String(initialData.referee_2_id) : '',
   });
+
+  const [formData, setFormData] = useState(buildFormData);
+
+  useEffect(() => {
+    if (visible) {
+      setCurrentStep(1);
+      setErrors({});
+      setFormData(buildFormData());
+    }
+  }, [visible]);
 
   const getPersonName = (item: any) => {
   const fullName = `${item?.first_name || ''} ${item?.last_name || ''}`.trim();
@@ -94,10 +99,45 @@ const getPersonRole = (item: any) =>
   item?.designation ||
   'Official';
 
-const playerOptions = players.map((player: any) => ({
-  label: `${player.name} (${player.player_code})`,
-  value: player.player_code,
-}));
+// Players who lost a completed match in the selected tournament are eliminated
+const eliminatedPlayerCodes = useMemo(() => {
+  if (!formData.tournamentId) return new Set<string>();
+  const eliminated = new Set<string>();
+  allMatches.forEach((m: any) => {
+    const sameT = m.tournament_code === formData.tournamentId;
+    const isCompleted = m.is_completed === true || m.is_completed === 1 || m.is_completed === '1' || Boolean(m.winner);
+    if (!sameT || !isCompleted) return;
+    if (m.winner === 'RED') eliminated.add(String(m.blue_player));
+    else if (m.winner === 'BLUE') eliminated.add(String(m.red_player));
+  });
+  return eliminated;
+}, [formData.tournamentId, allMatches]);
+
+// Players already assigned to a match in this tournament (but not eliminated)
+const assignedPlayerMatchNo = useMemo(() => {
+  const map: Record<string, string> = {};
+  if (!formData.tournamentId) return map;
+  allMatches.forEach((m: any) => {
+    if (m.tournament_code !== formData.tournamentId) return;
+    if (m.red_player) map[String(m.red_player)] = m.match_no || '?';
+    if (m.blue_player) map[String(m.blue_player)] = m.match_no || '?';
+  });
+  return map;
+}, [formData.tournamentId, allMatches]);
+
+const playerOptions = players.map((player: any) => {
+  const code = String(player.player_code);
+  const name = player.name || player.player_name || code;
+  const isEliminated = eliminatedPlayerCodes.has(code);
+  const matchNo = assignedPlayerMatchNo[code];
+  const isAssigned = !!matchNo && !isEliminated;
+
+  let label = name;
+  if (isEliminated) label += ' — Eliminated';
+  else if (isAssigned) label += ` — Match #${matchNo}`;
+
+  return { label, value: code, disabled: isEliminated };
+});
 
 const officialOptions = officials
   .filter((official: any) => official?.id)
@@ -232,6 +272,7 @@ const tournamentOptions = tournaments
       weight_category: formData.weightCategory,
       age_category: formData.ageCategory,
       gender: formData.gender,
+      round: formData.round || null,
 
       red_player: formData.redPlayer,
       blue_player: formData.bluePlayer,
@@ -280,6 +321,8 @@ const timeToString = (date: Date) => {
 
 
   return (
+    <Modal visible={visible} transparent animationType="fade">
+    <View style={styles.overlay}>
     <View style={styles.wrapper(cardWidth)}>
       <Card variant="elevated">
         <View style={styles.cardContent(isMobile)}>
@@ -448,6 +491,27 @@ const timeToString = (date: Date) => {
                     </Text>
                   )}
 
+                  <Select
+                    label="Round"
+                    value={formData.round}
+                    onChange={(value: any) => update('round', value)}
+                    options={[
+                      { label: 'Round 1', value: 'r1' },
+                      { label: 'Round 2', value: 'r2' },
+                      { label: 'Round 3', value: 'r3' },
+                      { label: 'Round 4', value: 'r4' },
+                      { label: 'Quarter Final', value: 'qf' },
+                      { label: 'Semi Final', value: 'sf' },
+                      { label: 'Final', value: 'final' },
+                    ]}
+                  />
+
+                  {errors.round && (
+                    <Text style={styles.errorText(theme)}>
+                      {errors.round}
+                    </Text>
+                  )}
+
                   <RadioGroup
                     label="Gender"
                     value={formData.gender}
@@ -575,10 +639,20 @@ const timeToString = (date: Date) => {
         </View>
       </Card>
     </View>
+    </View>
+    </Modal>
   );
 }
 
 const styles = {
+  overlay: {
+    flex: 1,
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    padding: 20,
+  },
+
   wrapper: (cardWidth: DimensionValue) => ({
     width: cardWidth,
     alignSelf: 'center' as const,

@@ -47,6 +47,7 @@ export default function MatchesScreen() {
 
   const [openModal, setOpenModal] = useState(false);
   const [editingData, setEditingData] = useState<any>(null);
+  const [modalKey, setModalKey] = useState(0);
   const [tournaments, setTournaments] = useState<any[]>([]);
   const [roleName, setRoleName] = useState('');
   const [displayMatches, setDisplayMatches] = useState<any[]>([]);
@@ -109,6 +110,29 @@ export default function MatchesScreen() {
     } else {
       await reload();
     }
+  };
+
+  const getPlayerName = (playerCode: any) => {
+    const player = players.find((item: any) => {
+      const possibleIds = [
+        item.player_code,
+        item.id,
+        item.player_id,
+        item.code,
+      ];
+
+      return possibleIds.some((id) => String(id) === String(playerCode));
+    });
+
+    if (!player) return playerCode || '';
+
+    return (
+      player.name ||
+      `${player.first_name || ''} ${player.last_name || ''}`.trim() ||
+      player.player_name ||
+      playerCode ||
+      ''
+    );
   };
 
   // ================= SAVING A MATCH =================
@@ -180,8 +204,8 @@ export default function MatchesScreen() {
       pathname: '/MatchScreen',
       params: {
         matchId: String(match.id),
-        redPlayerName: match.red_player,
-        bluePlayerName: match.blue_player,
+        redPlayerName: match.red_player_name || getPlayerName(match.red_player),
+        bluePlayerName: match.blue_player_name || getPlayerName(match.blue_player),
         ageCategory: match.age_category,
         gender: match.gender,
         matchNo: match.match_no,
@@ -218,12 +242,10 @@ export default function MatchesScreen() {
   const openCreateModal = () => {
     setEditingData(
       tournamentId
-        ? {
-            tournament_id: tournamentId,
-            tournament_code: tournamentCode,
-          }
+        ? { tournament_id: tournamentId, tournament_code: tournamentCode }
         : null
     );
+    setModalKey((k) => k + 1);
     setOpenModal(true);
   };
 
@@ -237,13 +259,14 @@ export default function MatchesScreen() {
       matchNo: match.match_no,
       ageCategory: match.age_category,
       gender: match.gender,
+      round: match.round || '',
       redPlayer: match.red_player,
       bluePlayer: match.blue_player,
       digital_scorer_id: match.digital_scorer_id,
       referee_1_id: match.referee_1_id,
       referee_2_id: match.referee_2_id,
     });
-
+    setModalKey((k) => k + 1);
     setOpenModal(true);
   };
 
@@ -261,19 +284,6 @@ export default function MatchesScreen() {
   const canCrud = roleName === 'Supervisor' || roleName === 'Admin';
   const canStartScoring = roleName === 'Supervisor' || roleName === 'Scorer';
 
-  // Extract scoring info securely out of the score_json property
-  let savedScoreData: any = {};
-  if (selectedMatch) {
-    try {
-      const rawScores = selectedMatch.score_json;
-      savedScoreData = typeof rawScores === 'string'
-        ? JSON.parse(rawScores)
-        : rawScores || selectedMatch;
-    } catch (e) {
-      console.log('Error parsing nested score data structure:', e);
-      savedScoreData = selectedMatch;
-    }
-  }
 
   // ================= VISUAL SCREEN LAYOUT =================
   return (
@@ -319,16 +329,17 @@ export default function MatchesScreen() {
       </ScrollView>
 
       {/* CREATE / EDIT ENTRY FORM MODAL */}
-      {openModal && (
-        <CreateMatchModal
-          onSave={handleSave}
-          onClose={closeModal}
-          initialData={editingData}
-          players={players}
-          officials={officials}
-          tournaments={tournaments}
-        />
-      )}
+      <CreateMatchModal
+        key={modalKey}
+        visible={openModal}
+        onSave={handleSave}
+        onClose={closeModal}
+        initialData={editingData}
+        players={players}
+        officials={officials}
+        tournaments={tournaments}
+        allMatches={matches}
+      />
 
       {/* SCORE SHEET SUMMARY CARD PREVIEW MODAL */}
       {selectedMatch && (
@@ -342,29 +353,29 @@ export default function MatchesScreen() {
             judge: formatOfficialName(selectedMatch.referee_2_id),
             matChairman: formatOfficialName(selectedMatch.digital_scorer_id),
 
-            redName: selectedMatch.red_player || '—',
+            redName: selectedMatch.red_name || getPlayerName(selectedMatch.red_player) || '—',
             redCountry: 'IND',
             redNo: '1',
 
-            blueName: selectedMatch.blue_player || '—',
+            blueName: selectedMatch.blue_name || getPlayerName(selectedMatch.blue_player) || '—',
             blueCountry: 'IND',
             blueNo: '2',
 
-            redPeriod1: Number(savedScoreData?.sessions?.[0]?.redScore || 0),
-            redPeriod2: Number(savedScoreData?.sessions?.[1]?.redScore || 0),
-            bluePeriod1: Number(savedScoreData?.sessions?.[0]?.blueScore || 0),
-            bluePeriod2: Number(savedScoreData?.sessions?.[1]?.blueScore || 0),
+            redPeriod1: Number(selectedMatch.red_period1 || 0),
+            redPeriod2: Number(selectedMatch.red_period2 || 0),
+            bluePeriod1: Number(selectedMatch.blue_period1 || 0),
+            bluePeriod2: Number(selectedMatch.blue_period2 || 0),
 
-            redTotal: Number(savedScoreData?.players?.red?.total !== undefined ? savedScoreData.players.red.total : (selectedMatch.red_total || 0)),
-            blueTotal: Number(savedScoreData?.players?.blue?.total !== undefined ? savedScoreData.players.blue.total : (selectedMatch.blue_total || 0)),
+            redTotal: Number(selectedMatch.red_total || 0),
+            blueTotal: Number(selectedMatch.blue_total || 0),
 
-            redClassificationPoints: Number(savedScoreData?.players?.red?.classification_points || 0),
-            blueClassificationPoints: Number(savedScoreData?.players?.blue?.classification_points || 0),
+            redClassificationPoints: Number(selectedMatch.red_classification_points || 0),
+            blueClassificationPoints: Number(selectedMatch.blue_classification_points || 0),
 
-            winner: (savedScoreData?.result?.winner || selectedMatch.winner || '') as 'RED' | 'BLUE',
-            finishTime: savedScoreData?.result?.finish_time || selectedMatch.updated_at || '',
-            resultType: (savedScoreData?.result?.classification_code || selectedMatch.classification_code || 'VT') as ResultType,
-            victoryText: savedScoreData?.result?.victory_text || selectedMatch.victory_type || '',
+            winner: (selectedMatch.winner || '') as 'RED' | 'BLUE',
+            finishTime: selectedMatch.finish_time || '',
+            resultType: (selectedMatch.classification_code || 'VT') as ResultType,
+            victoryText: selectedMatch.victory_text || selectedMatch.victory_type || '',
           }}
           onClose={() => {
             setShowScoreSheet(false);

@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
 import {
-    POINT_TYPES,
-    PointType,
+  POINT_TYPES,
+  PointType,
 } from '@/components/constants/scoringMoves';
 import MatchChip from '@/components/match/controls/MatchChip';
 import { useTheme } from '@/theme/themeContext';
@@ -10,11 +10,19 @@ import { useTheme } from '@/theme/themeContext';
 type Props = {
   selectedType: PointType;
   onSelect: (type: PointType) => void;
+
+  // ✅ ADDED
+  activeStyle?: {
+    bg: string;
+    border: string;
+    text: string;
+  };
 };
 
 export default function PointTypeSelector({
   selectedType,
   onSelect,
+  activeStyle,
 }: Props) {
   const theme = useTheme();
 
@@ -34,13 +42,16 @@ export default function PointTypeSelector({
             type === 'ATTACKING'
               ? 'flash'
               : type === 'DEFENDING'
-                ? 'shield-checkmark'
-                : type === 'PENALTY'
-                  ? 'warning'
-                  : 'trophy'
+              ? 'shield-checkmark'
+              : type === 'PENALTY'
+              ? 'warning'
+              : 'trophy'
           }
           active={selectedType === type}
           onPress={() => onSelect(type)}
+
+          // ✅ PASS THEME DOWN
+          activeStyle={activeStyle}
         />
       ))}
     </View>

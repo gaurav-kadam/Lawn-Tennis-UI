@@ -1,7 +1,6 @@
 import { useTheme } from '@/theme/themeContext';
 import { tokens } from '@/theme/token';
-import { downloadScoreSheetPDF } from '@/utils/pdfGenerator'; // <-- Import generator
-import { FileText, Pencil, Trash2 } from 'lucide-react-native'; // <-- Added PDF icon
+import { Pencil, Trash2 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
@@ -38,38 +37,6 @@ export default function MatchesTable({ matches, officials = [], players = [], on
 
   const getMatchDuration = (ageCategory: any) => {
     return String(ageCategory).toUpperCase() === 'OPEN' ? '3 Min' : '2 Min';
-  };
-
-  // Helper inside row map handling historical matches translation to PDF formats
-  const handlePrintHistoricalPDF = (m: any) => {
-    const scoreJson = m.score_json ? (typeof m.score_json === 'string' ? JSON.parse(m.score_json) : m.score_json) : null;
-    
-    const pdfData = {
-      matchNumber: m.match_no || '—',
-      sportWeightRound: `KUSHTI / ${m.gender || 'MEN'} / ${m.age_category || 'OPEN'}`,
-      referee: getOfficialName(m.referee_1_id),
-      judge: getOfficialName(m.referee_2_id),
-      matChairman: 'Mat Chairman',
-      redName: getPlayerName(m.red_player),
-      redCountry: 'IND',
-      redNo: '1',
-      blueName: getPlayerName(m.blue_player),
-      blueCountry: 'IND',
-      blueNo: '2',
-      redPeriod1: scoreJson?.sessions?.[0]?.redScore ?? 0,
-      redPeriod2: scoreJson?.sessions?.[1]?.redScore ?? 0,
-      bluePeriod1: scoreJson?.sessions?.[0]?.blueScore ?? 0,
-      bluePeriod2: scoreJson?.sessions?.[1]?.blueScore ?? 0,
-      redTotal: m.red_total || scoreJson?.players?.red?.total || 0,
-      blueTotal: m.blue_total || scoreJson?.players?.blue?.total || 0,
-      redClassificationPoints: scoreJson?.players?.red?.classification_points ?? 0,
-      blueClassificationPoints: scoreJson?.players?.blue?.classification_points ?? 0,
-      winner: m.winner || scoreJson?.result?.winner || '',
-      finishTime: scoreJson?.result?.finish_time || '—',
-      resultType: m.classification_code || scoreJson?.result?.classification_code || 'PP',
-    };
-
-    downloadScoreSheetPDF(pdfData, scoreJson?.logs || []);
   };
 
   return (
@@ -122,7 +89,7 @@ export default function MatchesTable({ matches, officials = [], players = [], on
               </View>
             </ScrollView>
 
-            <View style={styles.fixedActionColumn(theme, isWeb)}>
+            {(onEdit || onDelete || onStartMatch) && <View style={styles.fixedActionColumn(theme, isWeb)}>
               <View style={styles.actionHeader(theme)}><Text style={styles.headerText(theme)}>Actions</Text></View>
               {matches?.length > 0 &&
                 matches.map((m: any, index: number) => {
@@ -148,13 +115,6 @@ export default function MatchesTable({ matches, officials = [], players = [], on
                           </TouchableOpacity>
                         )}
 
-                        {/* NEW ADDITION: Print PDF directly from table list item */}
-                        {isCompleted && (
-                          <TouchableOpacity onPress={() => handlePrintHistoricalPDF(m)}>
-                            <FileText size={18} color="#EF4444" strokeWidth={2.3} />
-                          </TouchableOpacity>
-                        )}
-
                         {onEdit && (
                           <TouchableOpacity onPress={() => onEdit(m)}>
                             <Pencil size={16} color={theme.colors.primary} strokeWidth={2.3} />
@@ -170,7 +130,7 @@ export default function MatchesTable({ matches, officials = [], players = [], on
                     </View>
                   );
                 })}
-            </View>
+            </View>}
 
           </View>
         </ScrollView>

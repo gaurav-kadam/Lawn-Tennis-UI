@@ -20,6 +20,7 @@ export default function CustomMoveModal({
   onAdd,
 }: Props) {
   const theme = useTheme();
+  const canAdd = value.trim().length > 0;
 
   return (
     <Modal
@@ -46,7 +47,7 @@ export default function CustomMoveModal({
         >
           <Text
             style={{
-              fontSize: theme.typography.h2,
+              fontSize: theme.typography.sizes.h2,
               fontWeight: '800',
               color: theme.colors.textPrimary,
               marginBottom: theme.spacing.md,
@@ -88,6 +89,7 @@ export default function CustomMoveModal({
             <Button
               title="Add Move"
               variant="primary"
+              disabled={!canAdd}
               onPress={onAdd}
               style={{ flex: 1 }}
             />

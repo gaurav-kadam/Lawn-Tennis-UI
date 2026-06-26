@@ -8,6 +8,12 @@ type Props = {
   onChangeText: (value: string) => void;
   canSave: boolean;
   onSave: () => void;
+
+  activeStyle?: {
+    bg: string;
+    border: string;
+    text: string;
+  };
 };
 
 const REMARK_OPTIONS = [
@@ -30,12 +36,13 @@ export default function RemarksInput({
   onChangeText,
   canSave,
   onSave,
+  activeStyle,
 }: Props) {
   const theme = useTheme();
 
   const inputStyle: TextStyle = {
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: activeStyle?.border ?? theme.colors.border,
     borderRadius: theme.radius.md,
     padding: theme.spacing.sm,
     fontSize: theme.typography.sizes.body,
@@ -52,15 +59,14 @@ export default function RemarksInput({
       return;
     }
 
-    if (value.includes(remark)) {
-      return;
-    }
+    if (value.includes(remark)) return;
 
     onChangeText(`${value}, ${remark}`);
   };
 
   return (
     <View>
+      {/* Remark Chips Grid */}
       <View
         style={{
           flexDirection: 'row',
@@ -78,13 +84,14 @@ export default function RemarksInput({
               paddingVertical: theme.spacing.xs,
               borderRadius: theme.radius.lg,
               borderWidth: 1,
-              borderColor: theme.colors.border,
-              backgroundColor: theme.colors.surface,
+
+              borderColor: activeStyle?.border ?? theme.colors.border,
+              backgroundColor: activeStyle?.bg ?? theme.colors.surface,
             }}
           >
             <Text
               style={{
-                color: theme.colors.textPrimary,
+                color: activeStyle?.text ?? theme.colors.textPrimary,
                 fontSize: theme.typography.sizes.small,
                 fontFamily: theme.typography.fontFamily,
               }}
@@ -95,6 +102,7 @@ export default function RemarksInput({
         ))}
       </View>
 
+      {/* Input + Save Row */}
       <View
         style={{
           flexDirection: 'row',

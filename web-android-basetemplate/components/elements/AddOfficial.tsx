@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Modal, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '../../theme/themeContext';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Input from '../ui/Input';
 import RadioGroup from '../ui/RadioGroup';
 
-export default function AddOfficialModal({ onClose, onSave, initialData }: any) {
+export default function AddOfficialModal({ visible = true, onClose, onSave, initialData }: any) {
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   const isMobile = screenWidth < 768;
@@ -67,6 +67,8 @@ export default function AddOfficialModal({ onClose, onSave, initialData }: any) 
   };
 
   return (
+    <Modal visible={visible} transparent animationType="fade">
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.45)', padding: 20 }}>
     <View style={{ width: cardWidth, alignSelf: 'center' }}>
       <Card variant="elevated">
         <View style={{ paddingHorizontal: isMobile ? 15 : 25, paddingVertical: isMobile ? 15 : 20 }}>
@@ -166,5 +168,7 @@ export default function AddOfficialModal({ onClose, onSave, initialData }: any) 
         </View>
       </Card>
     </View>
+    </View>
+    </Modal>
   );
 }
