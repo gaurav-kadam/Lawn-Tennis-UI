@@ -11,6 +11,7 @@ import { View } from 'react-native';
 import { MatchAgeCategory } from '@/components/match/constants/matchConfig';
 import MatchHeader from '@/components/match/header/MatchHeader';
 import MatchBody from '@/components/match/layout/MatchBody';
+import MatchSidePanel from '@/components/match/side-panel/MatchSidePanel';
 import SessionEndModal from '@/components/match/session/SessionEndModal';
 import MatchResultModal from '@/components/results/MatchResultModal';
 import { createKustiLog } from '@/services/kustiLogApi';
@@ -200,47 +201,47 @@ export default function MatchScreen() {
   };
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: theme.colors.surface,
-      }}
-    >
-      {/* HEADER - FIXED */}
-      <View style={{ zIndex: 10 }}>
-        <MatchHeader
-          redPlayerName={redPlayerName}
-          bluePlayerName={bluePlayerName}
-          matchNo={matchNo}
-          courtNo={courtNo}
-          selectedWrestler={score.selectedWrestler}
-          onSelectWrestler={handleSelectWrestler}
-          redScore={score.redScore}
-          blueScore={score.blueScore}
-          logs={score.logs}
-          session={session.session}
-          onEndMatch={handleEndMatch}
-          onUndo={handleUndo}
-          onResetMatch={handleResetMatch}
-          onEndSession={() => session.openSessionEnd()}
-          undoDisabled={score.logs.length === 0}
-          timerText={timer.timerText}
-          isTimerRunning={timer.running}
-          onToggleTimer={handleToggleTimer}
-          onBackToMatches={handleBackToMatches}
-        />
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.colors.surface }}>
+
+      {/* LEFT COLUMN: header + scoring body */}
+      <View style={{ flex: 1, flexDirection: 'column', minWidth: 0 }}>
+        <View style={{ zIndex: 10 }}>
+          <MatchHeader
+            matchNo={matchNo}
+            courtNo={courtNo}
+            redScore={score.redScore}
+            blueScore={score.blueScore}
+            logs={score.logs}
+            session={session.session}
+            onEndMatch={handleEndMatch}
+            onUndo={handleUndo}
+            onResetMatch={handleResetMatch}
+            onEndSession={() => session.openSessionEnd()}
+            undoDisabled={score.logs.length === 0}
+            timerText={timer.timerText}
+            isTimerRunning={timer.running}
+            onToggleTimer={handleToggleTimer}
+            onBackToMatches={handleBackToMatches}
+          />
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <MatchBody
+            selectedWrestler={score.selectedWrestler}
+            onSelectWrestler={handleSelectWrestler}
+            redPlayerName={redPlayerName}
+            bluePlayerName={bluePlayerName}
+            running={timer.running}
+            timerString={timer.timerText}
+            session={session.session}
+            onAddEvent={handleAddEvent}
+          />
+        </View>
       </View>
 
-      {/* BODY */}
-      <View style={{ flex: 1 }}>
-        <MatchBody
-          selectedWrestler={score.selectedWrestler}
-          logs={score.logs}
-          running={timer.running}
-          timerString={timer.timerText}
-          session={session.session}
-          onAddEvent={handleAddEvent}
-        />
+      {/* RIGHT COLUMN: activity log full height */}
+      <View style={{ width: 300, flexShrink: 0, paddingVertical: 8, paddingRight: 8 }}>
+        <MatchSidePanel logs={score.logs} />
       </View>
 
       {/* MODALS */}

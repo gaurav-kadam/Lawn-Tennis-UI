@@ -1,9 +1,14 @@
 import ApiService from '../api/api.service';
 
+export type MatchParams = {
+  page?: number;
+  page_size?: number;
+};
+
 class MatchService {
 
-  async getMatches() {
-    return ApiService.get('/matches');
+  async getMatches(params?: MatchParams) {
+    return ApiService.get('/matches', params);
   }
 
   async getMatchById(id: number) {
@@ -18,44 +23,24 @@ class MatchService {
     return ApiService.put(`/matches/${id}/complete`, payload);
   }
 
- async createMatch(data: any) {
-  return ApiService.post('/matches', data);
-}
+  async createMatch(data: any) {
+    return ApiService.post('/matches', data);
+  }
 
   async updateMatch(id: number, data: any) {
-  return ApiService.put(`/matches/${id}`, data);
-}
+    return ApiService.put(`/matches/${id}`, data);
+  }
 
   async deleteMatch(id: number) {
     return ApiService.delete(`/matches/${id}`);
   }
 
-  // to show the scores in matches table
-async getScoreSheetByMatchId(matchId: number) {
-  return ApiService.get(`/score-sheets/${matchId}`);
-}
+  async restoreMatch(id: number) {
+    return ApiService.post(`/matches/${id}/restore`, {});
+  }
 
-  /**
-   * Translates frontend camelCase (from CreateMatchModal) 
-   * to backend snake_case (for FastAPI/MySQL)
-   */
-  private mapToBackend(data: any) {
-  return {
-    match_date: data.matchDate,
-    match_time: data.matchTime,
-    court_no: data.courtNo,
-    match_no: data.matchNo,
-
-    age_category: data.ageCategory,
-    gender: data.gender,
-
-    red_player: data.redPlayer,
-    blue_player: data.bluePlayer,
-
-    digital_scorer: data.digitalScorer,
-    referee_1: data.referee1,
-    referee_2: data.referee2,
-    };
+  async getScoreSheetByMatchId(matchId: number) {
+    return ApiService.get(`/score-sheets/${matchId}`);
   }
 }
 

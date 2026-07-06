@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import {
   Modal,
@@ -42,6 +42,22 @@ export default function AddTournamentModal({
     city: initialData?.city || '',
     venue: initialData?.venue || '',
   });
+
+  useEffect(() => {
+    if (visible) {
+      setErrors({});
+      setFormData({
+        tournament_name: initialData?.tournament_name || '',
+        start_date: initialData?.start_date || '',
+        end_date: initialData?.end_date || '',
+        section: initialData?.section || '',
+        gender: initialData?.gender || '',
+        state: initialData?.state || '',
+        city: initialData?.city || '',
+        venue: initialData?.venue || '',
+      });
+    }
+  }, [visible]);
 
   const update = (field: string, value: any) => {
     setFormData(prev => ({

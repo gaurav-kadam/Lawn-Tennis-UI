@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Modal,
   ScrollView,
@@ -44,6 +44,23 @@ export default function CreatePlayerModal({
     weight: initialData?.weight ? String(initialData.weight) : '',
     category: initialData?.category || '',
   });
+
+  useEffect(() => {
+    if (visible) {
+      setCurrentStep(1);
+      setErrors({});
+      setFormData({
+        name: initialData?.name || '',
+        age: initialData?.age ? String(initialData.age) : '',
+        gender: initialData?.gender || '',
+        state: initialData?.state || '',
+        city: initialData?.city || '',
+        mobile: initialData?.mobile || '',
+        weight: initialData?.weight ? String(initialData.weight) : '',
+        category: initialData?.category || '',
+      });
+    }
+  }, [visible]);
 
   const update = (field: string, value: any) => {
     setFormData((prev) => ({

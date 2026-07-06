@@ -7,6 +7,7 @@ import {
   User,
 } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
+import { Image } from 'react-native';
 import {
   Modal,
   Pressable,
@@ -72,28 +73,33 @@ export default function Header({ onToggle }: any) {
       }}
     >
       {/* LEFT */}
-      <TouchableOpacity onPress={onToggle}>
-        <Text
-          style={{
-            fontSize: theme.typography.sizes.h3,
-            color: theme.colors.textPrimary,
-          }}
-        >
-          ☰
-        </Text>
-      </TouchableOpacity>
+<View
+  style={{
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+  }}
+>
+  <TouchableOpacity onPress={onToggle}>
+    <Text
+      style={{
+        fontSize: theme.typography.sizes.h3,
+        color: theme.colors.textPrimary,
+      }}
+    >
+      ☰
+    </Text>
+  </TouchableOpacity>
 
-      {/* CENTER */}
-      <Text
-        style={{
-          color: theme.colors.textPrimary,
-          fontSize: theme.typography.sizes.h3,
-          fontWeight: '400',
-          fontFamily: theme.typography.fontFamily,
-        }}
-      >
-        Final Whistle
-      </Text>
+  <Image
+    source={require('@/assets/images/logo2.jpeg')}
+    style={{
+      width: 140,
+      height: 48,
+    }}
+    resizeMode="contain"
+  />
+</View>
 
       {/* RIGHT USER CARD */}
       <View style={{ position: 'relative', alignItems: 'flex-end' }}>

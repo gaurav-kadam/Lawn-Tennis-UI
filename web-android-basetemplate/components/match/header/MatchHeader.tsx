@@ -1,6 +1,6 @@
 // components/match/header/MatchHeader.tsx
 import React, { useState } from 'react';
-import { Pressable, Text, TextStyle, View } from 'react-native';
+import { Text, TextStyle, View } from 'react-native';
 
 import { MatchEvent, Wrestler } from '@/components/match';
 import Button from '@/components/ui/Button';
@@ -9,18 +9,13 @@ import { useTheme } from '@/theme/themeContext';
 import MatchDetailsBottomSheet from '../details/MatchDetailsBottomSheet';
 import MatchStatsView from '../details/MatchStatsView';
 import PenaltyTrackerView from '../details/PenaltyTrackerView';
-// import MatchInsightsModal from '../insights/MatchInsightsModal';
 import HeaderIconButton from './HeaderIconButton';
 
 type Props = {
-  selectedWrestler: Wrestler | null;
-  onSelectWrestler: (wrestler: Wrestler) => void;
   redScore: number;
   blueScore: number;
   logs: MatchEvent[];
   session: number;
-  redPlayerName?: string;
-  bluePlayerName?: string;
   matchNo?: string;
   courtNo?: string;
   onEndMatch: () => void;
@@ -35,14 +30,10 @@ type Props = {
 };
 
 export default function MatchHeader({
-  selectedWrestler,
-  onSelectWrestler,
   redScore,
   blueScore,
   logs,
   session,
-  redPlayerName = 'Red Player',
-  bluePlayerName = 'Blue Player',
   matchNo,
   courtNo,
   onEndMatch,
@@ -58,7 +49,6 @@ export default function MatchHeader({
   const theme = useTheme();
   const [statsOpen, setStatsOpen] = useState(false);
   const [penaltyOpen, setPenaltyOpen] = useState(false);
-  const [insightsOpen, setInsightsOpen] = useState(false);
 
   const layout = theme.layout.header;
   const colors = theme.colors.matchScreen.scoreboard;
@@ -71,21 +61,6 @@ export default function MatchHeader({
     fontWeight: weights.heavy,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
-    fontFamily: theme.typography.fontFamily,
-  };
-
-  const teamNameStyle: TextStyle = {
-    fontSize: sizes.small,
-    fontWeight: weights.heavy,
-    color: theme.colors.textPrimary,
-    fontFamily: theme.typography.fontFamily,
-  };
-
-  const teamSubStyle: TextStyle = {
-    fontSize: sizes.miniLabel,
-    fontWeight: weights.bold,
-    marginTop: 1,
-    letterSpacing: 0.5,
     fontFamily: theme.typography.fontFamily,
   };
 
@@ -111,7 +86,6 @@ export default function MatchHeader({
     letterSpacing: 0.5,
   };
 
-  // only 2 sessions
   const SESSIONS = [1, 2];
 
   const getSessionScore = (wrestler: Wrestler, s: number) => {
@@ -150,6 +124,7 @@ export default function MatchHeader({
         <HeaderIconButton
           icon="arrow-back"
           accessibilityLabel="Back to matches"
+          tooltip="Back to matches"
           onPress={onBackToMatches}
         />
 
@@ -216,56 +191,6 @@ export default function MatchHeader({
             </View>
           </View>
         </View>
-        {/* ── RED PLAYER ── */}
-        <Pressable
-          onPress={() => onSelectWrestler('RED')}
-          style={{
-            width: 110,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderLeftWidth: 3,
-            borderTopWidth: 1,
-            borderRightWidth: 1,
-            borderBottomWidth: 1,
-            borderLeftColor: theme.colors.error,
-            borderTopColor: selectedWrestler === 'RED' ? theme.colors.error : theme.colors.border,
-            borderRightColor: selectedWrestler === 'RED' ? theme.colors.error : theme.colors.border,
-            borderBottomColor: selectedWrestler === 'RED' ? theme.colors.error : theme.colors.border,
-            borderRadius: theme.radius.sm,
-            paddingVertical: theme.spacing.xs,
-            paddingHorizontal: theme.spacing.xs,
-            backgroundColor: selectedWrestler === 'RED' ? `${theme.colors.error}12` : theme.colors.surface,
-          }}
-        >
-          <Text numberOfLines={1} style={teamNameStyle}>{redPlayerName}</Text>
-          <Text style={[teamSubStyle, { color: theme.colors.error }]}>RED</Text>
-        </Pressable>
-        {/* ── BLUE PLAYER ── */}
-        <Pressable
-          onPress={() => onSelectWrestler('BLUE')}
-          style={{
-            width: 110,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderLeftWidth: 3,
-            borderTopWidth: 1,
-            borderRightWidth: 1,
-            borderBottomWidth: 1,
-            borderLeftColor: theme.colors.primary,
-            borderTopColor: selectedWrestler === 'BLUE' ? theme.colors.primary : theme.colors.border,
-            borderRightColor: selectedWrestler === 'BLUE' ? theme.colors.primary : theme.colors.border,
-            borderBottomColor: selectedWrestler === 'BLUE' ? theme.colors.primary : theme.colors.border,
-            borderRadius: theme.radius.sm,
-            paddingVertical: theme.spacing.xs,
-            paddingHorizontal: theme.spacing.xs,
-            backgroundColor: selectedWrestler === 'BLUE' ? `${theme.colors.primary}12` : theme.colors.surface,
-          }}
-        >
-          <Text numberOfLines={1} style={teamNameStyle}>{bluePlayerName}</Text>
-          <Text style={[teamSubStyle, { color: theme.colors.primary }]}>BLUE</Text>
-        </Pressable>
-
-        
 
         {/* ── CENTER HUD ── */}
         <View style={{
@@ -283,50 +208,46 @@ export default function MatchHeader({
           </View>
 
           {/* Controls panel */}
-<View style={{
-  flex: 1,
-  backgroundColor: theme.colors.matchScreen.sidePanel1,
-  justifyContent: 'center',
-  alignItems: 'center',
-  flexDirection: 'row',   // ← single row
-  gap: 6,
-  paddingHorizontal: theme.spacing.sm,
-}}>
-  
+          <View style={{
+            flex: 1,
+            backgroundColor: theme.colors.matchScreen.sidePanel1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            flexDirection: 'row',
+            gap: 6,
+            paddingHorizontal: theme.spacing.sm,
+          }}>
+            <View style={{
+              paddingHorizontal: theme.spacing.sm,
+              paddingVertical: 2,
+              alignItems: 'center',
+              borderColor: theme.colors.primary,
+              borderWidth: 1,
+              borderRadius: theme.radius.sm,
+              minWidth: layout.hudTimeMinWidth,
+              backgroundColor: isTimerRunning ? theme.colors.primary : 'transparent',
+            }}>
+              <Text style={[timerTextStyle, { color: isTimerRunning ? '#FFFFFF' : theme.colors.textPrimary }]}>{timerText}</Text>
+              <Text style={[sessionLabelStyle, { color: isTimerRunning ? 'rgba(255,255,255,0.8)' : theme.colors.textSecondary }]}>Session {session}</Text>
+            </View>
 
-  <View style={{
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 2,
-    alignItems: 'center',
-    borderColor: theme.colors.primary,
-    borderWidth: 1,
-    borderRadius: theme.radius.sm,
-    minWidth: layout.hudTimeMinWidth,
-    backgroundColor: isTimerRunning ? theme.colors.primary : 'transparent',
-  }}>
-    <Text style={[timerTextStyle, { color: isTimerRunning ? '#FFFFFF' : theme.colors.textPrimary }]}>{timerText}</Text>
-    <Text style={[sessionLabelStyle, { color: isTimerRunning ? 'rgba(255,255,255,0.8)' : theme.colors.textSecondary }]}>Session {session}</Text>
-  </View>
+            <Button title={isTimerRunning ? 'pause' : 'play'} size="sm" onPress={onToggleTimer} />
 
-  <Button icon={isTimerRunning ? 'pause' : 'play'} size="sm" onPress={onToggleTimer} />
+            <View style={{ width: 1, height: 30, backgroundColor: theme.colors.border }} />
 
-  <View style={{ width: 1, height: 30, backgroundColor: theme.colors.border }} />
-
-  <Button title="End Session" size="sm" variant="outline" disabled={session !== 1} onPress={onEndSession} />
-  <Button title="End Match" size="sm" variant="danger" onPress={onEndMatch} />
-  <Button title="Undo" size="sm" variant="outline" disabled={undoDisabled} onPress={onUndo} />
-  <Button title="Reset" size="sm" variant="outline" onPress={onResetMatch} />
-  <HeaderIconButton icon="shield-checkmark" onPress={() => setPenaltyOpen(true)} />
-<HeaderIconButton icon="stats-chart-outline" onPress={() => setStatsOpen(true)} />
-{/* <HeaderIconButton icon="analytics-outline" onPress={() => setInsightsOpen(true)} /> */}
-</View>
+            <Button title="End Session" size="sm" variant="outline" disabled={session !== 1} onPress={onEndSession} />
+            <Button title="End Match" size="sm" variant="danger" onPress={onEndMatch} />
+            <Button title="Undo" size="sm" variant="outline" disabled={undoDisabled} onPress={onUndo} />
+            <Button title="Reset" size="sm" variant="outline" onPress={onResetMatch} />
+            <HeaderIconButton icon="shield-checkmark" tooltip="Penalty tracker" onPress={() => setPenaltyOpen(true)} />
+            <HeaderIconButton icon="stats-chart-outline" tooltip="Match stats" onPress={() => setStatsOpen(true)} />
+          </View>
 
           {/* Blue score panel */}
           <View style={{ width: 48, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.colors.matchScreen.shade1 }}>
             <Text style={[hudScoreStyle, { color: theme.colors.primary }]}>{blueScore}</Text>
           </View>
         </View>
-
 
       </View>
 
@@ -337,20 +258,6 @@ export default function MatchHeader({
       <MatchDetailsBottomSheet visible={penaltyOpen} title="Penalty Tracker" onClose={() => setPenaltyOpen(false)}>
         <PenaltyTrackerView logs={logs} />
       </MatchDetailsBottomSheet>
-
-      {/* <MatchInsightsModal
-        visible={insightsOpen}
-        onClose={() => setInsightsOpen(false)}
-        logs={logs}
-        redScore={redScore}
-        blueScore={blueScore}
-        redPlayerName={redPlayerName}
-        bluePlayerName={bluePlayerName}
-        timerText={timerText}
-        session={session}
-        matchNo={matchNo}
-        courtNo={courtNo}
-      /> */}
     </>
   );
 }

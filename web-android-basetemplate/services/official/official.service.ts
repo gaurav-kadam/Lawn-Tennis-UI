@@ -1,8 +1,14 @@
 import ApiService from '../api/api.service';
 
+export type OfficialParams = {
+  page?: number;
+  page_size?: number;
+  is_active?: boolean;
+};
+
 class OfficialService {
-  async getOfficials() {
-    return ApiService.get('/officials');
+  async getOfficials(params?: OfficialParams) {
+    return ApiService.get('/officials', params);
   }
 
   async createOfficial(data: any) {
@@ -19,7 +25,10 @@ class OfficialService {
     return ApiService.delete(`/officials/${id}`);
   }
 
-  // Helper to map React camelCase to FastAPI snake_case
+  async restoreOfficial(id: number) {
+    return ApiService.post(`/officials/${id}/restore`, {});
+  }
+
   private mapToBackend(data: any) {
     return {
       first_name: data.firstName,
@@ -29,7 +38,7 @@ class OfficialService {
       gender: data.gender,
       state: data.state,
       city: data.city,
-      dob: data.dob
+      dob: data.dob,
     };
   }
 }

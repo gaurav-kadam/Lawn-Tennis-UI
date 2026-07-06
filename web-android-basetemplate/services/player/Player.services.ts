@@ -1,9 +1,14 @@
 import ApiService from '../api/api.service';
 
+export type PlayerParams = {
+  page?: number;
+  page_size?: number;
+};
+
 class PlayerService {
 
-  async getPlayers() {
-    return ApiService.get('/players/');
+  async getPlayers(params?: PlayerParams) {
+    return ApiService.get('/players/', params);
   }
 
   async getPlayerById(id: number) {
@@ -20,6 +25,10 @@ class PlayerService {
 
   async deletePlayer(id: number) {
     return ApiService.delete(`/players/${id}`);
+  }
+
+  async restorePlayer(id: number) {
+    return ApiService.post(`/players/${id}/restore`, {});
   }
 }
 

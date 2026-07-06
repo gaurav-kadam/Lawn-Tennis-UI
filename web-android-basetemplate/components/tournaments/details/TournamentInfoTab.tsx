@@ -3,6 +3,7 @@ import { Text, View, useWindowDimensions } from 'react-native';
 
 type Props = {
   tournament: any;
+  hideHeader?: boolean;
 };
 
 type TableRow = { label: string; value: string | undefined };
@@ -12,13 +13,10 @@ type Section = {
   rows: TableRow[];
 };
 
-export default function TournamentInfoTab({ tournament }: Props) {
+export default function TournamentInfoTab({ tournament, hideHeader = false }: Props) {
   const { width } = useWindowDimensions();
   const isMobile = width < 640;
 
-  const isActive = !!tournament.is_active;
-  const statusColor = isActive ? tokens.colors.success : tokens.colors.error;
-  const statusBg = isActive ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.10)';
 
   const sections: Section[] = [
     {
@@ -48,71 +46,6 @@ export default function TournamentInfoTab({ tournament }: Props) {
 
   return (
     <View style={{ gap: tokens.spacing.lg }}>
-      {/* ── Page Header ────────────────────────────────────────────────────── */}
-      <View
-        style={{
-          padding: tokens.spacing.lg,
-          borderRadius: tokens.radius.lg,
-          backgroundColor: tokens.colors.surface,
-          borderWidth: 1,
-          borderColor: tokens.colors.border,
-          borderTopWidth: 3,
-          borderTopColor: tokens.colors.primary,
-          flexDirection: isMobile ? 'column' : 'row',
-          alignItems: isMobile ? 'flex-start' : 'center',
-          justifyContent: 'space-between',
-          gap: tokens.spacing.sm,
-          ...tokens.shadow.light,
-        }}
-      >
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text
-            style={{
-              fontSize: tokens.typography.sizes.h2,
-              fontWeight: tokens.typography.weights.heavy,
-              color: tokens.colors.textPrimary,
-            }}
-          >
-            {tournament.tournament_name || 'Unnamed Tournament'}
-          </Text>
-
-          {tournament.tournament_code ? (
-            <Text
-              style={{
-                fontSize: tokens.typography.sizes.caption,
-                color: tokens.colors.textSecondary,
-                letterSpacing: 0.4,
-              }}
-            >
-              Code: {tournament.tournament_code}
-            </Text>
-          ) : null}
-        </View>
-
-        <View
-          style={{
-            paddingHorizontal: tokens.spacing.md,
-            paddingVertical: tokens.spacing.xs,
-            borderRadius: tokens.radius.round,
-            backgroundColor: statusBg,
-            borderWidth: 1,
-            borderColor: statusColor,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: tokens.typography.sizes.caption,
-              fontWeight: tokens.typography.weights.heavy,
-              color: statusColor,
-              letterSpacing: 0.6,
-              textTransform: 'uppercase',
-            }}
-          >
-            {isActive ? 'Active' : 'Inactive'}
-          </Text>
-        </View>
-      </View>
-
       {/* ── Grouped Table Sections ──────────────────────────────────────────── */}
       {sections.map((section) => (
         <View

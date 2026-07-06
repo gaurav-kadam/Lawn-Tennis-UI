@@ -1,9 +1,15 @@
 import ApiService from '../api/api.service';
 
+export type TournamentParams = {
+  page?: number;
+  page_size?: number;
+  is_active?: boolean;
+};
+
 class TournamentService {
 
-  async getTournaments() {
-    return ApiService.get('/tournaments');
+  async getTournaments(params?: TournamentParams) {
+    return ApiService.get('/tournaments', params);
   }
 
   async getTournamentById(id: number) {
@@ -20,6 +26,10 @@ class TournamentService {
 
   async deleteTournament(id: number) {
     return ApiService.delete(`/tournaments/${id}`);
+  }
+
+  async restoreTournament(id: number) {
+    return ApiService.post(`/tournaments/${id}/restore`, {});
   }
 }
 

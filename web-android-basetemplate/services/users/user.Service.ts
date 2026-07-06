@@ -17,6 +17,10 @@ class UserService {
   async deleteUser(id: number) {
     return ApiService.delete(`/users/${id}`);
   }
+
+  async restoreUser(id: number) {
+    return ApiService.post(`/users/${id}/restore`, {});
+  }
 }
 
 export default new UserService();
