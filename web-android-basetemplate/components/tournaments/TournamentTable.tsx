@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 
 import {
   Modal,
-  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react-native';
 
 import { Link } from 'expo-router'; // Add this
+import Tooltip from '@/components/ui/Tooltip';
 
 import { useTheme } from '@/theme/themeContext';
 import { router } from 'expo-router';
@@ -68,7 +68,6 @@ export default function TournamentTable({
           minWidth: 1050,
           backgroundColor: theme.colors.surface,
           borderRadius: theme.radius.lg,
-          overflow: 'hidden',
           borderWidth: 1,
           borderColor: theme.colors.border,
           shadowColor: theme.colors.textPrimary,
@@ -90,6 +89,11 @@ export default function TournamentTable({
             backgroundColor: theme.colors.background,
             borderBottomWidth: 1,
             borderBottomColor: theme.colors.border,
+            borderTopLeftRadius: theme.radius.lg,
+            borderTopRightRadius: theme.radius.lg,
+            position: 'sticky' as any,
+            top: 0,
+            zIndex: 10,
           }}
         >
           <Text style={[styles.headerText(theme), { flex: 2.3 }]}>
@@ -131,8 +135,7 @@ export default function TournamentTable({
           )}
         </View>
 
-        <View style={{ maxHeight: 500 }}>
-          <ScrollView showsVerticalScrollIndicator={false}>
+        <View>
             {tournaments.length > 0 ? (
               tournaments.map((t: any, index: number) => {
                 const isHovered = hoveredRow === t.id;
@@ -261,48 +264,56 @@ export default function TournamentTable({
                           gap: theme.spacing.md,
                         }}
                       >
-                        <Link 
-                          href={{
-                            pathname: '/(app)/tournamentDetails',
-                            params: { code: t.tournament_code }
-                          }} 
-                          asChild
-                        >
-                          <TouchableOpacity>
-                            <Eye
+                        <Tooltip label="View details">
+                          <Link
+                            href={{
+                              pathname: '/(app)/tournamentDetails',
+                              params: { code: t.tournament_code }
+                            }}
+                            asChild
+                          >
+                            <TouchableOpacity>
+                              <Eye
+                                size={theme.typography.sizes.body}
+                                color={theme.colors.primary}
+                                strokeWidth={2.3}
+                              />
+                            </TouchableOpacity>
+                          </Link>
+                        </Tooltip>
+
+                        <Tooltip label="View matches">
+                          <TouchableOpacity onPress={() => openMatches(t)}>
+                            <LucideLink
                               size={theme.typography.sizes.body}
-                              color={theme.colors.primary}
+                              color={theme.colors.accent}
                               strokeWidth={2.3}
                             />
                           </TouchableOpacity>
-                        </Link>
-
-                        <TouchableOpacity onPress={() => openMatches(t)}>
-                          <LucideLink // Use the renamed icon here
-                            size={theme.typography.sizes.body}
-                            color={theme.colors.accent}
-                            strokeWidth={2.3}
-                          />
-                        </TouchableOpacity>
+                        </Tooltip>
 
                         {onEdit && (
-                          <TouchableOpacity onPress={() => onEdit(t)}>
-                            <Pencil
-                              size={theme.typography.sizes.body}
-                              color={theme.colors.primary}
-                              strokeWidth={2.3}
-                            />
-                          </TouchableOpacity>
+                          <Tooltip label="Edit tournament">
+                            <TouchableOpacity onPress={() => onEdit(t)}>
+                              <Pencil
+                                size={theme.typography.sizes.body}
+                                color={theme.colors.primary}
+                                strokeWidth={2.3}
+                              />
+                            </TouchableOpacity>
+                          </Tooltip>
                         )}
 
                         {onDelete && (
-                          <TouchableOpacity onPress={() => onDelete(t.id)}>
-                            <Trash2
-                              size={theme.typography.sizes.body}
-                              color={theme.colors.error}
-                              strokeWidth={2.3}
-                            />
-                          </TouchableOpacity>
+                          <Tooltip label="Delete tournament">
+                            <TouchableOpacity onPress={() => onDelete(t.id)}>
+                              <Trash2
+                                size={theme.typography.sizes.body}
+                                color={theme.colors.error}
+                                strokeWidth={2.3}
+                              />
+                            </TouchableOpacity>
+                          </Tooltip>
                         )}
                       </View>
                     )}
@@ -328,7 +339,6 @@ export default function TournamentTable({
                 </Text>
               </View>
             )}
-          </ScrollView>
         </View>
       </View>
 

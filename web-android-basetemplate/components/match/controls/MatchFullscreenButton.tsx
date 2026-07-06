@@ -7,6 +7,7 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 
+import Tooltip from '@/components/ui/Tooltip';
 import { useTheme } from '../../../theme/themeContext';
 
 interface Props {
@@ -24,21 +25,19 @@ export default function MatchFullscreenButton({
   const styles = createStyles(theme);
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={onPress}
-      style={styles.button}
-    >
-      <Ionicons
-        name={
-          isFullscreen
-            ? 'contract-outline'
-            : 'expand-outline'
-        }
-        size={20}
-        color={theme.colors.textPrimary}
-      />
-    </TouchableOpacity>
+    <Tooltip label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} placement="bottom">
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={onPress}
+        style={styles.button}
+      >
+        <Ionicons
+          name={isFullscreen ? 'contract-outline' : 'expand-outline'}
+          size={20}
+          color={theme.colors.textPrimary}
+        />
+      </TouchableOpacity>
+    </Tooltip>
   );
 }
 

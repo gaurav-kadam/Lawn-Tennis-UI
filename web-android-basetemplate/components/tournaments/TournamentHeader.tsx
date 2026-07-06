@@ -1,74 +1,43 @@
 import { Text, View } from 'react-native';
-
 import { useTheme } from '@/theme/themeContext';
-
+import { tokens } from '@/theme/token';
 import Button from '../ui/Button';
 
-export default function TournamentHeader({
-  onEdit,
-}: any) {
+export default function TournamentHeader({ onEdit }: any) {
   const theme = useTheme();
 
   return (
-    <View
-      style={{
-        marginBottom: 24,
-
-        flexDirection: 'row',
-
-        alignItems: 'center',
-
-        backgroundColor: '#FFFFFF',
-
-        borderWidth: 1,
-        borderColor: 'rgba(15,23,42,0.06)',
-
-        padding: theme.spacing.md,
-
-        borderRadius: 18,
-      }}
-    >
-      <View
-        style={{
-          flex: 1,
-
-          justifyContent: 'center',
-        }}
-      >
-        <Text
-          style={{
-            fontWeight: 'bold',
-
-            color: theme.colors.textPrimary,
-
-            fontSize: theme.typography.sizes.h3,
-          }}
-        >
+    <View style={{
+      marginBottom: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: tokens.radius.lg,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.md,
+      ...tokens.shadow.light,
+    }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{
+          fontSize: theme.typography.sizes.h3,
+          fontWeight: '700',
+          color: theme.colors.textPrimary,
+          fontFamily: theme.typography.fontFamily,
+        }}>
           Tournaments
         </Text>
-
-        <Text
-          style={{
-            color: theme.colors.textSecondary,
-
-            marginTop: 4,
-
-            fontSize:
-              theme.typography.sizes.small,
-          }}
-        >
+        <Text style={{
+          fontSize: theme.typography.sizes.caption,
+          color: theme.colors.textSecondary,
+          marginTop: 2,
+          fontFamily: theme.typography.fontFamily,
+        }}>
           Manage tournaments
         </Text>
       </View>
-
-      <View>
-        <Button
-          title="+ New Tournament"
-          variant="outline"
-          size="sm"
-          onPress={() => onEdit(true)}
-        />
-      </View>
+      <Button title="+ New Tournament" variant="outline" size="sm" onPress={() => onEdit(true)} />
     </View>
   );
 }

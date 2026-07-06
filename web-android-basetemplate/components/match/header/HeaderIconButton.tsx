@@ -1,18 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable } from 'react-native';
 
+import Tooltip from '@/components/ui/Tooltip';
 import { useTheme } from '@/theme/themeContext';
 
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
   accessibilityLabel?: string;
+  tooltip?: string;
 };
 
-export default function HeaderIconButton({ icon, onPress, accessibilityLabel }: Props) {
+export default function HeaderIconButton({ icon, onPress, accessibilityLabel, tooltip }: Props) {
   const theme = useTheme();
 
-  return (
+  const button = (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
@@ -35,4 +37,10 @@ export default function HeaderIconButton({ icon, onPress, accessibilityLabel }: 
       />
     </Pressable>
   );
+
+  if (tooltip) {
+    return <Tooltip label={tooltip}>{button}</Tooltip>;
+  }
+
+  return button;
 }

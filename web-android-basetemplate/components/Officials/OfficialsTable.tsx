@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Tooltip from '@/components/ui/Tooltip';
 
 import { useTheme } from '@/theme/themeContext';
 import { tokens } from '@/theme/token';
@@ -68,7 +69,6 @@ export default function OfficialsTable({
         </View>
 
         <View style={styles.scrollArea}>
-          <ScrollView showsVerticalScrollIndicator={false}>
             {data.length > 0 ? (
               data.map((item: any, index: number) => {
                 const isHovered = hoveredRow === item.id;
@@ -133,23 +133,27 @@ export default function OfficialsTable({
                     {canShowActions && (
                       <View style={styles.actions}>
                         {onEdit && (
-                          <TouchableOpacity onPress={() => onEdit(item)}>
-                            <Pencil
-                              size={tokens.typography.sizes.body}
-                              color={theme.colors.primary}
-                              strokeWidth={tokens.layout.elevationMultiplier}
-                            />
-                          </TouchableOpacity>
+                          <Tooltip label="Edit official">
+                            <TouchableOpacity onPress={() => onEdit(item)}>
+                              <Pencil
+                                size={tokens.typography.sizes.body}
+                                color={theme.colors.primary}
+                                strokeWidth={tokens.layout.elevationMultiplier}
+                              />
+                            </TouchableOpacity>
+                          </Tooltip>
                         )}
 
                         {onDelete && (
-                          <TouchableOpacity onPress={() => onDelete(item.id)}>
-                            <Trash2
-                              size={tokens.typography.sizes.body}
-                              color={theme.colors.error}
-                              strokeWidth={tokens.layout.elevationMultiplier}
-                            />
-                          </TouchableOpacity>
+                          <Tooltip label="Delete official">
+                            <TouchableOpacity onPress={() => onDelete(item.id)}>
+                              <Trash2
+                                size={tokens.typography.sizes.body}
+                                color={theme.colors.error}
+                                strokeWidth={tokens.layout.elevationMultiplier}
+                              />
+                            </TouchableOpacity>
+                          </Tooltip>
                         )}
                       </View>
                     )}
@@ -163,7 +167,6 @@ export default function OfficialsTable({
                 </Text>
               </View>
             )}
-          </ScrollView>
         </View>
       </View>
     </View>
@@ -181,7 +184,6 @@ const styles = {
     minWidth: TABLE_MIN_WIDTH,
     backgroundColor: theme.colors.surface,
     borderRadius: tokens.radius.lg,
-    overflow: 'hidden' as const,
     borderWidth: tokens.layout.dividerHeight,
     borderColor: theme.colors.border,
     ...tokens.shadow.light,
@@ -195,6 +197,11 @@ const styles = {
     backgroundColor: theme.colors.secondary,
     borderBottomWidth: tokens.layout.dividerHeight,
     borderBottomColor: theme.colors.border,
+    borderTopLeftRadius: tokens.radius.lg,
+    borderTopRightRadius: tokens.radius.lg,
+    position: 'sticky' as any,
+    top: 0,
+    zIndex: 10,
   }),
 
   row: (
@@ -216,7 +223,7 @@ const styles = {
   }),
 
   scrollArea: {
-    maxHeight: TABLE_MAX_HEIGHT,
+    flex: 1,
   },
 
   nameColumn: {

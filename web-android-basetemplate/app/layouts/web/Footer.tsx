@@ -13,7 +13,7 @@ export default function Footer({ theme }: any) {
       }}
     >
       <Text style={{ color: theme.colors.textSecondary }}>
-        © 2026 Your Company
+        © 2026 Final Whistle
       </Text>
     </View>
   );

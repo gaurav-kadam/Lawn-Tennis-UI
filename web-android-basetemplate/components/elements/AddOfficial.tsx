@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '../../theme/themeContext';
 import Button from '../ui/Button';
@@ -26,9 +26,25 @@ export default function AddOfficialModal({ visible = true, onClose, onSave, init
     dob: initialData?.dob || ''
   });
 
+  useEffect(() => {
+    if (visible) {
+      setErrors({});
+      setFormData({
+        firstName: initialData?.firstName || '',
+        lastName: initialData?.lastName || '',
+        email: initialData?.email || '',
+        phoneNo: initialData?.phoneNo || '',
+        gender: initialData?.gender || '',
+        state: initialData?.state || '',
+        city: initialData?.city || '',
+        dob: initialData?.dob || '',
+      });
+    }
+  }, [visible]);
+
   const update = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    
+
     if (errors[field]) {
       setErrors((prev: any) => ({ ...prev, [field]: null }));
     }

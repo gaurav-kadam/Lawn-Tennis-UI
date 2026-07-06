@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react-native';
 import React from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Tooltip from '@/components/ui/Tooltip';
 
 import { useTheme } from '@/theme/themeContext';
 
@@ -38,7 +39,6 @@ export default function PlayerTable({ players, onEdit, onDelete }: Props) {
         </View>
 
         <View style={styles.bodyWrapper}>
-          <ScrollView showsVerticalScrollIndicator={false}>
             {players.length > 0 ? (
               players.map((player, index) => (
                 <View
@@ -79,23 +79,27 @@ export default function PlayerTable({ players, onEdit, onDelete }: Props) {
                   {canShowActions && (
                     <View style={styles.actionWrapper}>
                       {onEdit && (
-                        <TouchableOpacity onPress={() => onEdit(player)}>
-                          <Pencil
-                            size={16}
-                            color={theme.colors.primary}
-                            strokeWidth={2.3}
-                          />
-                        </TouchableOpacity>
+                        <Tooltip label="Edit player">
+                          <TouchableOpacity onPress={() => onEdit(player)}>
+                            <Pencil
+                              size={16}
+                              color={theme.colors.primary}
+                              strokeWidth={2.3}
+                            />
+                          </TouchableOpacity>
+                        </Tooltip>
                       )}
 
                       {onDelete && (
-                        <TouchableOpacity onPress={() => onDelete(player.id)}>
-                          <Trash2
-                            size={16}
-                            color={theme.colors.error}
-                            strokeWidth={2.3}
-                          />
-                        </TouchableOpacity>
+                        <Tooltip label="Delete player">
+                          <TouchableOpacity onPress={() => onDelete(player.id)}>
+                            <Trash2
+                              size={16}
+                              color={theme.colors.error}
+                              strokeWidth={2.3}
+                            />
+                          </TouchableOpacity>
+                        </Tooltip>
                       )}
                     </View>
                   )}
@@ -108,7 +112,6 @@ export default function PlayerTable({ players, onEdit, onDelete }: Props) {
                 </Text>
               </View>
             )}
-          </ScrollView>
         </View>
       </View>
     </View>
@@ -126,7 +129,6 @@ const styles = {
     minWidth: 1050,
     backgroundColor: theme.colors.surface,
     borderRadius: 18,
-    overflow: 'hidden' as const,
     borderWidth: 1,
     borderColor: theme.colors.border,
     shadowColor: theme.colors.textPrimary,
@@ -144,10 +146,15 @@ const styles = {
     backgroundColor: theme.colors.background,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    position: 'sticky' as any,
+    top: 0,
+    zIndex: 10,
   }),
 
   bodyWrapper: {
-    maxHeight: 500,
+    flex: 1,
   },
 
   dataRow: (theme: any, index: number, total: number) => ({

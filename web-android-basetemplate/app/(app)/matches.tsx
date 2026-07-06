@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Platform,
+  Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -19,12 +20,15 @@ import CreateMatchModal from '../../components/elements/CreateMatchModal';
 import MatchCardList from '@/components/Matches listing/MatchCardList';
 import MatchesHeader from '@/components/Matches listing/MatchesHeader';
 import MatchTable from '@/components/Matches listing/MatchTable';
+import ConfirmActionModal from '@/components/ui/ConfirmActionModal';
+import Pagination from '@/components/ui/Pagination';
 
 import { useOfficials } from '@/hooks/useofficials';
-import { useMatches } from '../../hooks/usematches';
+import { useMatches, MatchCompletionFilter } from '../../hooks/usematches';
 import { usePlayers } from '../../hooks/useplayers';
 
 import matchService from '../../services/match/match.service';
+import SuccessConfirmationModal, { ActionType } from '@/components/ui/SuccessConfirmationModal';
 import tournamentService from '../../services/tournament/tournamment.service';
 import { useTheme } from '../../theme/themeContext';
 
@@ -37,20 +41,53 @@ export default function MatchesScreen() {
 
   const tournamentId = params?.tournamentId ? String(params.tournamentId) : '';
   const tournamentCode = params?.tournamentCode ? String(params.tournamentCode) : '';
-  const tournamentName = params?.tournamentName ? String(params.tournamentName) : '';
-
   const hideCreateButton = params?.hideCreateButton === 'true';
 
-  const { matches = [], loading, error, reload } = useMatches();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState('');
+  const [completionFilter, setCompletionFilter] = useState<MatchCompletionFilter>('all');
+
+  const { matches = [], total, loading, error, reload } = useMatches(currentPage, pageSize, completionFilter);
+
+  const handleFilterChange = (f: MatchCompletionFilter) => {
+    setCompletionFilter(f);
+    setCurrentPage(1);
+  };
   const { players = [] } = usePlayers();
-  const { officials = [] } = useOfficials();
+  const { officials = [] } = useOfficials(1, 1000, 'all');
 
   const [openModal, setOpenModal] = useState(false);
   const [editingData, setEditingData] = useState<any>(null);
   const [modalKey, setModalKey] = useState(0);
+  const [successConfig, setSuccessConfig] = useState<{ visible: boolean; actionType: ActionType }>({ visible: false, actionType: 'CREATE' });
+  const [confirmDelete, setConfirmDelete] = useState<{ visible: boolean; id: any; loading: boolean }>({ visible: false, id: null, loading: false });
+
+  const showSuccess = (actionType: ActionType) => setSuccessConfig({ visible: true, actionType });
+  const closeSuccess = () => setSuccessConfig(prev => ({ ...prev, visible: false }));
   const [tournaments, setTournaments] = useState<any[]>([]);
   const [roleName, setRoleName] = useState('');
   const [displayMatches, setDisplayMatches] = useState<any[]>([]);
+  const [displayTotal, setDisplayTotal] = useState(0);
+
+  // For the tournament-code path the data comes from a separate endpoint,
+  // so we apply the completion filter client-side there.
+  const completionFiltered = tournamentCode && completionFilter !== 'all'
+    ? displayMatches.filter((m: any) =>
+        completionFilter === 'completed'
+          ? Boolean(m.is_completed) || m.is_completed === 1 || m.is_completed === '1'
+          : !m.is_completed && m.is_completed !== 1 && m.is_completed !== '1'
+      )
+    : displayMatches;
+
+  const filteredMatches = search.trim()
+    ? completionFiltered.filter((m: any) =>
+        (m.match_no || '').toString().toLowerCase().includes(search.toLowerCase()) ||
+        (m.tournament_code || '').toLowerCase().includes(search.toLowerCase()) ||
+        (m.red_player || '').toLowerCase().includes(search.toLowerCase()) ||
+        (m.blue_player || '').toLowerCase().includes(search.toLowerCase())
+      )
+    : completionFiltered;
 
   const [selectedMatch, setSelectedMatch] = useState<any>(null);
   const [showScoreSheet, setShowScoreSheet] = useState(false);
@@ -60,17 +97,9 @@ export default function MatchesScreen() {
     const loadRole = async () => {
       const storedUser = await AsyncStorage.getItem('user');
       if (!storedUser) return;
-
       const user = JSON.parse(storedUser);
-
-      setRoleName(
-        user?.role?.role_name ||
-          user?.role_name ||
-          user?.role ||
-          ''
-      );
+      setRoleName(user?.role?.role_name || user?.role_name || user?.role || '');
     };
-
     loadRole();
   }, []);
 
@@ -80,9 +109,10 @@ export default function MatchesScreen() {
       fetchMatchesByTournamentCode();
     } else {
       setDisplayMatches(matches);
+      setDisplayTotal(total);
       fetchTournaments();
     }
-  }, [tournamentCode, matches]);
+  }, [tournamentCode, matches, total]);
 
   const fetchTournaments = async () => {
     try {
@@ -95,10 +125,11 @@ export default function MatchesScreen() {
 
   const fetchMatchesByTournamentCode = async () => {
     try {
-      const response =
-        await matchService.getMatchByTournamentCode(tournamentCode);
-
-      setDisplayMatches(response?.data?.data || response?.data || []);
+      const response = await matchService.getMatchByTournamentCode(tournamentCode);
+      const items = response?.data?.items ?? response?.data ?? response ?? [];
+      const count = response?.total ?? response?.data?.total ?? (Array.isArray(items) ? items.length : 0);
+      setDisplayMatches(Array.isArray(items) ? items : []);
+      setDisplayTotal(count);
     } catch (error) {
       console.log('Failed to fetch matches:', error);
     }
@@ -114,18 +145,10 @@ export default function MatchesScreen() {
 
   const getPlayerName = (playerCode: any) => {
     const player = players.find((item: any) => {
-      const possibleIds = [
-        item.player_code,
-        item.id,
-        item.player_id,
-        item.code,
-      ];
-
+      const possibleIds = [item.player_code, item.id, item.player_id, item.code];
       return possibleIds.some((id) => String(id) === String(playerCode));
     });
-
     if (!player) return playerCode || '';
-
     return (
       player.name ||
       `${player.first_name || ''} ${player.last_name || ''}`.trim() ||
@@ -138,14 +161,15 @@ export default function MatchesScreen() {
   // ================= SAVING A MATCH =================
   const handleSave = async (formData: any) => {
     try {
-      if (editingData) {
+      const isEdit = !!editingData?.id;
+      if (isEdit) {
         await matchService.updateMatch(editingData.id, formData);
       } else {
         await matchService.createMatch(formData);
       }
-
       await refreshMatches();
       closeModal();
+      showSuccess(isEdit ? 'UPDATE' : 'CREATE');
     } catch (err: any) {
       console.log('422 DETAILS:', err?.response?.data);
       Alert.alert('Error', 'Failed to save match data.');
@@ -168,32 +192,23 @@ export default function MatchesScreen() {
         const scoreSheetData = response?.data?.data || response?.data;
 
         if (!scoreSheetData) {
-          Alert.alert("Notice", "Match is completed, but no score sheet records were found.");
+          Alert.alert('Notice', 'Match is completed, but no score sheet records were found.');
           setSelectedMatch(match);
           setShowScoreSheet(true);
           return;
         }
 
-        const combinedMatchDetails = {
-          ...match,
-          ...scoreSheetData, 
-        };
-
-        setSelectedMatch(combinedMatchDetails);
+        setSelectedMatch({ ...match, ...scoreSheetData });
         setShowScoreSheet(true);
       } catch (fetchError) {
         console.log('Failed to fetch score sheet metrics:', fetchError);
-        Alert.alert("Error", "Could not retrieve score sheet results from database.");
+        Alert.alert('Error', 'Could not retrieve score sheet results from database.');
       }
       return;
     }
 
     try {
-      if (
-        Platform.OS === 'web' &&
-        typeof document !== 'undefined' &&
-        !document.fullscreenElement
-      ) {
+      if (typeof document !== 'undefined' && !document.fullscreenElement) {
         await document.documentElement.requestFullscreen();
       }
     } catch (error) {
@@ -216,27 +231,23 @@ export default function MatchesScreen() {
 
   // ================= DELETING A MATCH =================
   const handleDelete = (id: any) => {
-    const performDelete = async () => {
-      try {
-        await matchService.deleteMatch(id);
-        await refreshMatches();
-      } catch (err) {
-        if (Platform.OS === 'web') alert('Failed to delete match.');
-        else Alert.alert('Error', 'Failed to delete match.');
-      }
-    };
+    setConfirmDelete({ visible: true, id, loading: false });
+  };
 
-    if (Platform.OS === 'web') {
-      if (window.confirm('Are you sure, want to delete Match Details?')) {
-        performDelete();
-      }
-    } else {
-      Alert.alert('Delete Match', 'Are you sure?', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: performDelete },
-      ]);
+  const performDelete = async () => {
+    setConfirmDelete(prev => ({ ...prev, loading: true }));
+    try {
+      await matchService.deleteMatch(confirmDelete.id);
+      setConfirmDelete({ visible: false, id: null, loading: false });
+      await refreshMatches();
+      showSuccess('DELETE');
+    } catch (err) {
+      setConfirmDelete({ visible: false, id: null, loading: false });
+      Alert.alert('Error', 'Failed to delete match.');
     }
   };
+
+  const cancelDelete = () => setConfirmDelete({ visible: false, id: null, loading: false });
 
   // ================= MODAL CONTROLS =================
   const openCreateModal = () => {
@@ -284,51 +295,108 @@ export default function MatchesScreen() {
   const canCrud = roleName === 'Supervisor' || roleName === 'Admin';
   const canStartScoring = roleName === 'Supervisor' || roleName === 'Scorer';
 
-
   // ================= VISUAL SCREEN LAYOUT =================
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <ScrollView
-        scrollEnabled={isMobile}
-        contentContainerStyle={{
-          flexGrow: 1,
-          padding: isMobile ? 15 : 25,
-        }}
-      >
-        {canCrud && !hideCreateButton && (
-          <MatchesHeader onEdit={openCreateModal} />
-        )}
 
+      {/* Sticky top section */}
+      <View style={{ padding: isMobile ? 15 : 25, paddingBottom: 0 }}>
+        {canCrud && !hideCreateButton && <MatchesHeader onEdit={openCreateModal} />}
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, marginTop: 4 }}>
+          {([
+            { label: 'All', value: 'all' },
+            { label: 'Completed', value: 'completed' },
+            { label: 'Pending', value: 'pending' },
+          ] as { label: string; value: MatchCompletionFilter }[]).map((f) => {
+            const active = completionFilter === f.value;
+            return (
+              <Pressable
+                key={f.value}
+                onPress={() => handleFilterChange(f.value)}
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 6,
+                  borderRadius: theme.radius.sm,
+                  borderWidth: 1,
+                  borderColor: active ? theme.colors.primary : theme.colors.border,
+                  backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+                }}
+              >
+                <Text style={{
+                  fontSize: theme.typography.sizes.caption,
+                  fontWeight: active ? '700' : '500',
+                  color: active ? '#fff' : theme.colors.textSecondary,
+                  fontFamily: theme.typography.fontFamily,
+                }}>
+                  {f.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+
+          <View style={{ flex: 1 }} />
+
+          <TextInput
+            value={search}
+            onChangeText={(t) => { setSearch(t); setCurrentPage(1); }}
+            placeholder="Search..."
+            placeholderTextColor={theme.colors.textSecondary}
+            style={{
+              height: 32,
+              width: 180,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radius.sm,
+              backgroundColor: theme.colors.surface,
+              paddingHorizontal: 10,
+              fontSize: 13,
+              color: theme.colors.textPrimary,
+              fontFamily: theme.typography.fontFamily,
+              outlineStyle: 'none',
+            } as any}
+          />
+        </View>
+      </View>
+
+      {/* Scrollable content */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: isMobile ? 15 : 25, paddingBottom: 25 }}
+      >
         {loading && !tournamentCode && (
           <ActivityIndicator size="large" color={theme.colors.primary} />
         )}
 
-        {error && (
-          <Text style={{ color: theme.colors.error }}>{error}</Text>
+        {error && <Text style={{ color: theme.colors.error }}>{error}</Text>}
+
+        {isMobile ? (
+          <MatchCardList
+            matches={filteredMatches}
+            onEdit={canCrud ? openEditModal : undefined}
+            onDelete={canCrud ? handleDelete : undefined}
+            onStartMatch={canStartScoring ? handleStartMatch : undefined}
+          />
+        ) : (
+          <MatchTable
+            matches={filteredMatches}
+            officials={officials}
+            players={players}
+            onEdit={canCrud ? openEditModal : undefined}
+            onDelete={canCrud ? handleDelete : undefined}
+            onStartMatch={canStartScoring ? handleStartMatch : undefined}
+          />
         )}
 
-        <View style={{ flex: 1 }}>
-          {isMobile ? (
-            <MatchCardList
-              matches={displayMatches}
-              onEdit={canCrud ? openEditModal : undefined}
-              onDelete={canCrud ? handleDelete : undefined}
-              onStartMatch={canStartScoring ? handleStartMatch : undefined}
-            />
-          ) : (
-            <MatchTable
-              matches={displayMatches}
-              officials={officials}
-              players={players}
-              onEdit={canCrud ? openEditModal : undefined}
-              onDelete={canCrud ? handleDelete : undefined}
-              onStartMatch={canStartScoring ? handleStartMatch : undefined}
-            />
-          )}
-        </View>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={displayTotal}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </ScrollView>
 
-      {/* CREATE / EDIT ENTRY FORM MODAL */}
       <CreateMatchModal
         key={modalKey}
         visible={openModal}
@@ -341,37 +409,46 @@ export default function MatchesScreen() {
         allMatches={matches}
       />
 
-      {/* SCORE SHEET SUMMARY CARD PREVIEW MODAL */}
+      <ConfirmActionModal
+        visible={confirmDelete.visible}
+        title="Delete Match"
+        message="Are you sure you want to delete this match? This action cannot be undone."
+        actionType="DELETE"
+        loading={confirmDelete.loading}
+        onConfirm={performDelete}
+        onCancel={cancelDelete}
+      />
+
+      <SuccessConfirmationModal
+        visible={successConfig.visible}
+        actionType={successConfig.actionType}
+        entityName="Match"
+        onClose={closeSuccess}
+      />
+
       {selectedMatch && (
         <ScoreSheetPreview
           visible={showScoreSheet}
           data={{
             matchNumber: selectedMatch.match_no || '—',
             sportWeightRound: `${selectedMatch.gender || ''} / ${selectedMatch.age_category || ''}`,
-
             referee: formatOfficialName(selectedMatch.referee_1_id),
             judge: formatOfficialName(selectedMatch.referee_2_id),
             matChairman: formatOfficialName(selectedMatch.digital_scorer_id),
-
             redName: selectedMatch.red_name || getPlayerName(selectedMatch.red_player) || '—',
             redCountry: 'IND',
             redNo: '1',
-
             blueName: selectedMatch.blue_name || getPlayerName(selectedMatch.blue_player) || '—',
             blueCountry: 'IND',
             blueNo: '2',
-
             redPeriod1: Number(selectedMatch.red_period1 || 0),
             redPeriod2: Number(selectedMatch.red_period2 || 0),
             bluePeriod1: Number(selectedMatch.blue_period1 || 0),
             bluePeriod2: Number(selectedMatch.blue_period2 || 0),
-
             redTotal: Number(selectedMatch.red_total || 0),
             blueTotal: Number(selectedMatch.blue_total || 0),
-
             redClassificationPoints: Number(selectedMatch.red_classification_points || 0),
             blueClassificationPoints: Number(selectedMatch.blue_classification_points || 0),
-
             winner: (selectedMatch.winner || '') as 'RED' | 'BLUE',
             finishTime: selectedMatch.finish_time || '',
             resultType: (selectedMatch.classification_code || 'VT') as ResultType,

@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
 
-  API_URL: 'http://192.168.0.107:8000/api/v1',
+  API_URL: 'http://172.20.10.3:8000/api/v1',
 };

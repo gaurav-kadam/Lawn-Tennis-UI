@@ -11,7 +11,7 @@ from '../../theme/themeContext';
 
 import {
   useLoader,
-} from '../../contexts/LoaderContext';
+} from '../../context/LoaderContext';
 
 export default function Loader() {
 
