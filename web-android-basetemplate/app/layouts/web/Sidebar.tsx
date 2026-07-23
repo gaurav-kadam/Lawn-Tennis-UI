@@ -42,11 +42,12 @@ const roleName =
       'Players',
       'Officials',
       'Matches',
+      'Tennis Match',
     ].includes(item.name);
   }
 
   if (roleName === 'Scorer') {
-    return item.name === 'Matches';
+    return ['Matches', 'Tennis Match'].includes(item.name);
   }
 
   return false;
