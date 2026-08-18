@@ -7,7 +7,6 @@ import { useTheme } from '@/theme/themeContext';
 import { tokens } from '@/theme/token';
 
 const TABLE_MIN_WIDTH = 1050;
-const TABLE_MAX_HEIGHT = 500;
 const ACTION_WIDTH = 100;
 
 type Props = {
@@ -30,13 +29,45 @@ export default function OfficialsTable({
 
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
-  const getFullName = (item: any) =>
-    `${item.first_name || ''} ${item.last_name || ''}`.trim() || '—';
+  /*
+   * Backend now returns:
+   * official_name
+   *
+   * Older frontend used:
+   * first_name + last_name
+   *
+   * Support both so existing data will also work.
+   */
+  const getFullName = (item: any) => {
+    if (item.official_name) {
+      return item.official_name;
+    }
+
+    const oldName = `${item.first_name || ''} ${item.last_name || ''}`.trim();
+
+    return oldName || '—';
+  };
+
+  /*
+   * Backend now returns:
+   * mobile
+   *
+   * Older frontend used:
+   * phone_no
+   *
+   * Support both.
+   */
+  const getMobile = (item: any) => {
+    return item.mobile || item.phone_no || item.phone || '—';
+  };
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.card(theme)}>
+
+        {/* HEADER */}
         <View style={styles.headerRow(theme)}>
+
           <Text style={[styles.headerText(theme), styles.nameColumn]}>
             Name
           </Text>
@@ -54,119 +85,172 @@ export default function OfficialsTable({
           </Text>
 
           <View style={styles.badgeColumn}>
-            <Text style={styles.headerText(theme)}>Gender</Text>
+            <Text style={styles.headerText(theme)}>
+              Gender
+            </Text>
           </View>
 
           <View style={styles.badgeColumn}>
-            <Text style={styles.headerText(theme)}>Is Active</Text>
+            <Text style={styles.headerText(theme)}>
+              Is Active
+            </Text>
           </View>
 
           {canShowActions && (
             <View style={styles.actionColumn}>
-              <Text style={styles.headerText(theme)}>Actions</Text>
+              <Text style={styles.headerText(theme)}>
+                Actions
+              </Text>
             </View>
           )}
+
         </View>
 
+        {/* DATA */}
         <View style={styles.scrollArea}>
-            {data.length > 0 ? (
-              data.map((item: any, index: number) => {
-                const isHovered = hoveredRow === item.id;
 
-                return (
-                  <View
-                    key={item.id}
-                    // @ts-ignore web hover only
-                    onMouseEnter={() => setHoveredRow(item.id)}
-                    // @ts-ignore web hover only
-                    onMouseLeave={() => setHoveredRow(null)}
-                    style={styles.row(theme, isHovered, index, data.length)}
+          {data.length > 0 ? (
+
+            data.map((item: any, index: number) => {
+
+              const isHovered = hoveredRow === item.id;
+
+              return (
+                <View
+                  key={item.id}
+                  // @ts-ignore web hover only
+                  onMouseEnter={() => setHoveredRow(item.id)}
+                  // @ts-ignore web hover only
+                  onMouseLeave={() => setHoveredRow(null)}
+                  style={styles.row(
+                    theme,
+                    isHovered,
+                    index,
+                    data.length
+                  )}
+                >
+
+                  {/* NAME */}
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.nameText(theme),
+                      styles.nameColumn,
+                    ]}
                   >
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.nameText(theme), styles.nameColumn]}
-                    >
-                      {getFullName(item)}
-                    </Text>
+                    {getFullName(item)}
+                  </Text>
 
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.cellText(theme), styles.emailColumn]}
-                    >
-                      {item.email || '—'}
-                    </Text>
+                  {/* EMAIL */}
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.cellText(theme),
+                      styles.emailColumn,
+                    ]}
+                  >
+                    {item.email || '—'}
+                  </Text>
 
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.cellText(theme), styles.phoneColumn]}
-                    >
-                      {item.phone_no || '—'}
-                    </Text>
+                  {/* PHONE */}
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.cellText(theme),
+                      styles.phoneColumn,
+                    ]}
+                  >
+                    {getMobile(item)}
+                  </Text>
 
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.cellText(theme), styles.stateColumn]}
-                    >
-                      {item.state || '—'}
-                    </Text>
+                  {/* STATE */}
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.cellText(theme),
+                      styles.stateColumn,
+                    ]}
+                  >
+                    {item.state || '—'}
+                  </Text>
 
-                    <View style={styles.badgeColumn}>
-                      <View style={styles.genderBadge(theme)}>
-                        <Text style={styles.genderText(theme)}>
-                          {item.gender || '—'}
-                        </Text>
-                      </View>
+                  {/* GENDER */}
+                  <View style={styles.badgeColumn}>
+                    <View style={styles.genderBadge(theme)}>
+                      <Text style={styles.genderText(theme)}>
+                        {item.gender || '—'}
+                      </Text>
                     </View>
-
-                    <View style={styles.badgeColumn}>
-                      <View style={styles.statusBadge(item.is_active)}>
-                        <Text style={styles.statusText(item.is_active)}>
-                          {item.is_active === true
-                            ? 'Active'
-                            : item.is_active === false
-                              ? 'Inactive'
-                              : '—'}
-                        </Text>
-                      </View>
-                    </View>
-
-                    {canShowActions && (
-                      <View style={styles.actions}>
-                        {onEdit && (
-                          <Tooltip label="Edit official">
-                            <TouchableOpacity onPress={() => onEdit(item)}>
-                              <Pencil
-                                size={tokens.typography.sizes.body}
-                                color={theme.colors.primary}
-                                strokeWidth={tokens.layout.elevationMultiplier}
-                              />
-                            </TouchableOpacity>
-                          </Tooltip>
-                        )}
-
-                        {onDelete && (
-                          <Tooltip label="Delete official">
-                            <TouchableOpacity onPress={() => onDelete(item.id)}>
-                              <Trash2
-                                size={tokens.typography.sizes.body}
-                                color={theme.colors.error}
-                                strokeWidth={tokens.layout.elevationMultiplier}
-                              />
-                            </TouchableOpacity>
-                          </Tooltip>
-                        )}
-                      </View>
-                    )}
                   </View>
-                );
-              })
-            ) : (
-              <View style={styles.emptyWrapper}>
-                <Text style={styles.emptyText(theme)}>
-                  No officials found
-                </Text>
-              </View>
-            )}
+
+                  {/* ACTIVE STATUS */}
+                  <View style={styles.badgeColumn}>
+                    <View style={styles.statusBadge(item.is_active)}>
+                      <Text style={styles.statusText(item.is_active)}>
+                        {item.is_active === true
+                          ? 'Active'
+                          : item.is_active === false
+                            ? 'Inactive'
+                            : '—'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* ACTIONS */}
+                  {canShowActions && (
+                    <View style={styles.actions}>
+
+                      {/* EDIT */}
+                      {onEdit && (
+                        <Tooltip label="Edit official">
+                          <TouchableOpacity
+                            onPress={() => onEdit(item)}
+                          >
+                            <Pencil
+                              size={tokens.typography.sizes.body}
+                              color={theme.colors.primary}
+                              strokeWidth={
+                                tokens.layout.elevationMultiplier
+                              }
+                            />
+                          </TouchableOpacity>
+                        </Tooltip>
+                      )}
+
+                      {/* DELETE */}
+                      {onDelete && (
+                        <Tooltip label="Delete official">
+                          <TouchableOpacity
+                            onPress={() => onDelete(item.id)}
+                          >
+                            <Trash2
+                              size={tokens.typography.sizes.body}
+                              color={theme.colors.error}
+                              strokeWidth={
+                                tokens.layout.elevationMultiplier
+                              }
+                            />
+                          </TouchableOpacity>
+                        </Tooltip>
+                      )}
+
+                    </View>
+                  )}
+
+                </View>
+              );
+            })
+
+          ) : (
+
+            <View style={styles.emptyWrapper}>
+              <Text style={styles.emptyText(theme)}>
+                No officials found
+              </Text>
+            </View>
+
+          )}
+
         </View>
       </View>
     </View>
@@ -174,6 +258,7 @@ export default function OfficialsTable({
 }
 
 const styles = {
+
   wrapper: {
     width: '100%' as const,
     alignSelf: 'center' as const,
@@ -215,7 +300,9 @@ const styles = {
     paddingVertical: tokens.spacing.sm + tokens.spacing.xs,
     paddingHorizontal: tokens.spacing.lg,
     borderBottomWidth:
-      index !== total - 1 ? tokens.layout.dividerHeight : 0,
+      index !== total - 1
+        ? tokens.layout.dividerHeight
+        : 0,
     borderBottomColor: theme.colors.border,
     backgroundColor: isHovered
       ? theme.colors.background
@@ -290,7 +377,8 @@ const styles = {
   }),
 
   genderBadge: (theme: any) => ({
-    paddingHorizontal: tokens.spacing.sm + tokens.spacing.xs / 2,
+    paddingHorizontal:
+      tokens.spacing.sm + tokens.spacing.xs / 2,
     paddingVertical: tokens.spacing.xs,
     borderRadius: tokens.radius.round,
     backgroundColor: theme.colors.secondary,
@@ -304,7 +392,8 @@ const styles = {
   }),
 
   statusBadge: (isActive: boolean) => ({
-    paddingHorizontal: tokens.spacing.sm + tokens.spacing.xs / 2,
+    paddingHorizontal:
+      tokens.spacing.sm + tokens.spacing.xs / 2,
     paddingVertical: tokens.spacing.xs,
     borderRadius: tokens.radius.round,
     backgroundColor: isActive
@@ -315,7 +404,9 @@ const styles = {
   statusText: (isActive: boolean) => ({
     fontSize: tokens.typography.sizes.badge,
     fontWeight: tokens.typography.weights.medium as any,
-    color: isActive ? tokens.colors.success : tokens.colors.error,
+    color: isActive
+      ? tokens.colors.success
+      : tokens.colors.error,
     fontFamily: tokens.typography.fontFamily,
   }),
 

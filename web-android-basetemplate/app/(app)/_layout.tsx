@@ -137,10 +137,8 @@ export default function AppLayout() {
 
         <Tabs.Screen name="teams" options={hiddenOptions} />
         <Tabs.Screen name="users" options={hiddenOptions} />
-        <Tabs.Screen name="MatchScreen" options={hiddenOptions} />
         <Tabs.Screen name="dashboard" options={hiddenOptions} />
 
-        <Tabs.Screen name="StartTennisMatch" options={hiddenOptions} />
         <Tabs.Screen name="TennisMatchScreen" options={hiddenOptions} />
       
       </Tabs>

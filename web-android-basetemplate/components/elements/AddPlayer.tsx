@@ -34,38 +34,117 @@ export default function CreatePlayerModal({
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState<any>({});
 
+  // ============================================================
+  // FORM DATA
+  // ============================================================
+
   const [formData, setFormData] = useState({
-    name: initialData?.name || '',
-    age: initialData?.age ? String(initialData.age) : '',
-    gender: initialData?.gender || '',
-    state: initialData?.state || '',
-    city: initialData?.city || '',
-    mobile: initialData?.mobile || '',
-    weight: initialData?.weight ? String(initialData.weight) : '',
-    category: initialData?.category || '',
+    name:
+      initialData?.player_name ||
+      initialData?.name ||
+      '',
+
+    age: initialData?.age
+      ? String(initialData.age)
+      : '',
+
+    gender:
+      initialData?.gender ||
+      '',
+
+    state:
+      initialData?.state ||
+      '',
+
+    city:
+      initialData?.city ||
+      '',
+
+    mobile:
+      initialData?.mobile
+        ? String(initialData.mobile)
+        : '',
+
+    weight: initialData?.weight
+      ? String(initialData.weight)
+      : '',
+
+    category:
+      initialData?.category ||
+      '',
   });
+
+  // ============================================================
+  // RESET WHEN MODAL OPENS
+  // ============================================================
 
   useEffect(() => {
     if (visible) {
       setCurrentStep(1);
       setErrors({});
+
       setFormData({
-        name: initialData?.name || '',
-        age: initialData?.age ? String(initialData.age) : '',
-        gender: initialData?.gender || '',
-        state: initialData?.state || '',
-        city: initialData?.city || '',
-        mobile: initialData?.mobile || '',
-        weight: initialData?.weight ? String(initialData.weight) : '',
-        category: initialData?.category || '',
+        name:
+          initialData?.player_name ||
+          initialData?.name ||
+          '',
+
+        age: initialData?.age
+          ? String(initialData.age)
+          : '',
+
+        gender:
+          initialData?.gender ||
+          '',
+
+        state:
+          initialData?.state ||
+          '',
+
+        city:
+          initialData?.city ||
+          '',
+
+        mobile:
+          initialData?.mobile
+            ? String(initialData.mobile)
+            : '',
+
+        weight: initialData?.weight
+          ? String(initialData.weight)
+          : '',
+
+        category:
+          initialData?.category ||
+          '',
       });
     }
-  }, [visible]);
+  }, [visible, initialData]);
 
-  const update = (field: string, value: any) => {
+  // ============================================================
+  // UPDATE FIELD
+  // ============================================================
+
+  const update = (
+    field: string,
+    value: any
+  ) => {
+    let finalValue = value;
+
+    // ----------------------------------------------------------
+    // Mobile number
+    // Only allow digits and maximum 10 digits.
+    // ----------------------------------------------------------
+
+    if (field === 'mobile') {
+      finalValue = String(value)
+        .replace(/\D/g, '')
+        .slice(0, 10);
+    }
+
     setFormData((prev) => ({
       ...prev,
-      [field]: value,
+      [field]: finalValue,
     }));
 
     if (errors[field]) {
@@ -76,75 +155,240 @@ export default function CreatePlayerModal({
     }
   };
 
+  // ============================================================
+  // VALIDATION
+  // ============================================================
+
   const validateStep = () => {
     const stepErrors: any = {};
 
+    // ==========================================================
+    // STEP 1
+    // ==========================================================
+
     if (currentStep === 1) {
-      if (!formData.name.trim()) stepErrors.name = 'Player name is required';
-      if (!formData.age.trim()) stepErrors.age = 'Age is required';
-else if (Number.isNaN(Number(formData.age))) stepErrors.age = 'Age must be a number';
-      if (!formData.gender) stepErrors.gender = 'Gender is required';
-if (!formData.weight.trim()) stepErrors.weight = 'Weight is required';
-else if (Number.isNaN(Number(formData.weight))) stepErrors.weight = 'Weight must be a number';
-      if (!formData.category) stepErrors.category = 'Category is required';
+      if (!formData.name.trim()) {
+        stepErrors.name =
+          'Player name is required';
+      }
+
+      if (!formData.age.trim()) {
+        stepErrors.age =
+          'Age is required';
+      } else if (
+        Number.isNaN(
+          Number(formData.age)
+        )
+      ) {
+        stepErrors.age =
+          'Age must be a number';
+      }
+
+      if (!formData.gender) {
+        stepErrors.gender =
+          'Gender is required';
+      }
+
+      if (!formData.weight.trim()) {
+        stepErrors.weight =
+          'Weight is required';
+      } else if (
+        Number.isNaN(
+          Number(formData.weight)
+        )
+      ) {
+        stepErrors.weight =
+          'Weight must be a number';
+      }
+
+      if (!formData.category) {
+        stepErrors.category =
+          'Category is required';
+      }
     }
 
+    // ==========================================================
+    // STEP 2
+    // ==========================================================
+
     if (currentStep === 2) {
-      if (!formData.state.trim()) stepErrors.state = 'State is required';
-      if (!formData.city.trim()) stepErrors.city = 'City is required';
-      if (!formData.mobile.trim()) stepErrors.mobile = 'Mobile number is required';
+      if (!formData.state.trim()) {
+        stepErrors.state =
+          'State is required';
+      }
+
+      if (!formData.city.trim()) {
+        stepErrors.city =
+          'City is required';
+      }
+
+      if (!formData.mobile.trim()) {
+        stepErrors.mobile =
+          'Mobile number is required';
+      } else if (
+        !/^[0-9]{10}$/.test(
+          formData.mobile
+        )
+      ) {
+        stepErrors.mobile =
+          'Mobile number must be exactly 10 digits';
+      }
     }
 
     setErrors(stepErrors);
-    return Object.keys(stepErrors).length === 0;
+
+    return (
+      Object.keys(stepErrors).length === 0
+    );
   };
+
+  // ============================================================
+  // NEXT STEP
+  // ============================================================
 
   const nextStep = () => {
-    if (validateStep()) {
-      if (currentStep < 2) {
-        setCurrentStep(currentStep + 1);
-      }
-    }
-  };
-
-  const prevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
-  const handleSave = () => {
-  console.log('PLAYER BUTTON CLICKED');
-  console.log('CURRENT STEP:', currentStep);
-  console.log('FORM DATA:', formData);
-
-  if (currentStep === 2) {
     const valid = validateStep();
 
-    console.log('VALID:', valid);
-    console.log('ERRORS:', errors);
+    if (!valid) {
+      return;
+    }
 
-    if (valid) {
-  const payload = {
-    name: formData.name.trim(),
-    age: Number(formData.age),
-    gender: formData.gender,
-    state: formData.state.trim(),
-    city: formData.city.trim(),
-    mobile: formData.mobile.trim(),
-    weight: Number(formData.weight),
-    category: formData.category,
+    if (currentStep < 2) {
+      setCurrentStep(
+        (prev) => prev + 1
+      );
+    }
   };
 
-  console.log('PLAYER PAYLOAD:', payload);
-  onSave(payload);
-}
+  // ============================================================
+  // PREVIOUS STEP
+  // ============================================================
 
-    return;
-  }
+  const prevStep = () => {
+    setErrors({});
 
-  nextStep();
-};
+    if (currentStep > 1) {
+      setCurrentStep(
+        (prev) => prev - 1
+      );
+    }
+  };
+
+  // ============================================================
+  // SAVE PLAYER
+  // ============================================================
+
+  const handleSave = () => {
+    console.log(
+      '================================'
+    );
+
+    console.log(
+      'PLAYER BUTTON CLICKED'
+    );
+
+    console.log(
+      'CURRENT STEP:',
+      currentStep
+    );
+
+    console.log(
+      'FORM DATA:',
+      formData
+    );
+
+    // ----------------------------------------------------------
+    // Only save on Step 2
+    // ----------------------------------------------------------
+
+    if (currentStep !== 2) {
+      nextStep();
+      return;
+    }
+
+    // ----------------------------------------------------------
+    // Validate
+    // ----------------------------------------------------------
+
+    const valid = validateStep();
+
+    console.log(
+      'VALID:',
+      valid
+    );
+
+    if (!valid) {
+      console.log(
+        'PLAYER VALIDATION FAILED'
+      );
+
+      return;
+    }
+
+    // ----------------------------------------------------------
+    // IMPORTANT
+    //
+    // Backend expects:
+    //
+    // player_name
+    // mobile
+    //
+    // NOT:
+    //
+    // name
+    // ----------------------------------------------------------
+
+    const payload = {
+      player_name:
+        formData.name.trim(),
+
+      age:
+        Number(formData.age),
+
+      gender:
+        formData.gender,
+
+      state:
+        formData.state.trim(),
+
+      city:
+        formData.city.trim(),
+
+      mobile:
+        formData.mobile.trim(),
+
+      weight:
+        Number(formData.weight),
+
+      category:
+        formData.category,
+    };
+
+    console.log(
+      'PLAYER PAYLOAD:',
+      payload
+    );
+
+    console.log(
+      'PLAYER NAME:',
+      payload.player_name
+    );
+
+    console.log(
+      'MOBILE:',
+      payload.mobile
+    );
+
+    console.log(
+      '================================'
+    );
+
+    onSave(payload);
+  };
+
+  // ============================================================
+  // ERROR STYLE
+  // ============================================================
 
   const errorTextStyle = {
     color: '#ef4444',
@@ -154,211 +398,591 @@ else if (Number.isNaN(Number(formData.weight))) stepErrors.weight = 'Weight must
     marginBottom: 8,
   };
 
+  // ============================================================
+  // UI
+  // ============================================================
+
   return (
-    <Modal visible={visible} transparent animationType="fade">
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.45)', padding: 20 }}>
-    <View style={{ width: cardWidth, alignSelf: 'center' }}>
-      <Card variant="elevated">
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+    >
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor:
+            'rgba(0,0,0,0.45)',
+          padding: 20,
+        }}
+      >
         <View
           style={{
-            paddingHorizontal: isMobile ? 15 : 25,
-            paddingVertical: isMobile ? 15 : 20,
+            width: cardWidth,
+            alignSelf: 'center',
           }}
         >
-          {/* Header */}
-          <View style={{ marginBottom: 10 }}>
+          <Card variant="elevated">
             <View
               style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                paddingHorizontal:
+                  isMobile ? 15 : 25,
+                paddingVertical:
+                  isMobile ? 15 : 20,
               }}
             >
-              <Text
+              {/* ================================================= */}
+              {/* HEADER */}
+              {/* ================================================= */}
+
+              <View
                 style={{
-                  fontSize: isMobile ? 18 : 22,
-                  fontWeight: 'bold',
-                  color: theme.colors.textPrimary,
+                  marginBottom: 10,
                 }}
               >
-                {initialData ? 'Update Player' : 'Register New Player'}
-              </Text>
-
-              <TouchableOpacity onPress={onClose}>
-                <Text
+                <View
                   style={{
-                    fontSize: 18,
-                    color: theme.colors.textSecondary,
+                    flexDirection: 'row',
+                    justifyContent:
+                      'space-between',
+                    alignItems:
+                      'center',
                   }}
                 >
-                  ✕
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <Text
-              style={{
-                color: theme.colors.textSecondary,
-                fontSize: 12,
-                marginTop: 2,
-              }}
-            >
-              Step {currentStep} of 2
-            </Text>
-          </View>
-
-          {/* Stepper */}
-          <View style={{ flexDirection: 'row', marginBottom: 20, gap: 10 }}>
-            {['Player Details', 'Contact'].map((label, i) => (
-              <View
-                key={label}
-                style={{
-                  flex: 1,
-                  height: 4,
-                  borderRadius: 2,
-                  backgroundColor:
-                    currentStep >= i + 1
-                      ? theme.colors.primary
-                      : '#e2e8f0',
-                }}
-              />
-            ))}
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            style={{ maxHeight: scrollMaxHeight }}
-          >
-            <View style={{ gap: isMobile ? 8 : 12 }}>
-              {currentStep === 1 && (
-                <View style={{ gap: isMobile ? 8 : 12 }}>
-                  <View>
-                    <Input
-                      label="Player Name"
-                      placeholder="Enter player name"
-                      value={formData.name}
-                      onChangeText={(v: any) => update('name', v)}
-                    />
-                    {errors.name && <Text style={errorTextStyle}>{errors.name}</Text>}
-                  </View>
-
-                  <View
+                  <Text
                     style={{
-                      flexDirection: isMobile ? 'column' : 'row',
-                      gap: isMobile ? 8 : 12,
+                      fontSize:
+                        isMobile
+                          ? 18
+                          : 22,
+                      fontWeight:
+                        'bold',
+                      color:
+                        theme.colors
+                          .textPrimary,
                     }}
                   >
-                    <View style={{ flex: 1 }}>
-                      <Input
-                        label="Age"
-                        placeholder="Enter age"
-                        value={formData.age}
-                        onChangeText={(v: any) => update('age', v)}
-                      />
-                      {errors.age && <Text style={errorTextStyle}>{errors.age}</Text>}
-                    </View>
-
-                    <View style={{ flex: 1 }}>
-                      <Input
-                        label="Weight"
-                        placeholder="Enter weight"
-                        value={formData.weight}
-                        onChangeText={(v: any) => update('weight', v)}
-                      />
-                      {errors.weight && <Text style={errorTextStyle}>{errors.weight}</Text>}
-                    </View>
-                  </View>
-
-                  <RadioGroup
-                    label="Gender"
-                    value={formData.gender}
-                    onChange={(v: any) => update('gender', v)}
-                    options={[
-                      { label: 'Male', value: 'male' },
-                      { label: 'Female', value: 'female' },
-                    ]}
-                  />
-                  {errors.gender && <Text style={errorTextStyle}>{errors.gender}</Text>}
-
-                  <Select
-                    label="Category"
-                    value={formData.category}
-                    onChange={(v: any) => update('category', v)}
-                    options={[
-                      { label: 'Under-15', value: 'Under-15' },
-                      { label: 'Under-19', value: 'Under-19' },
-                      { label: 'Open', value: 'Open' },
-                    ]}
-                  />
-                  {errors.category && <Text style={errorTextStyle}>{errors.category}</Text>}
-                </View>
-              )}
-
-              {currentStep === 2 && (
-                <View style={{ gap: isMobile ? 8 : 12 }}>
-                  <Input
-                    label="State"
-                    placeholder="Enter state"
-                    value={formData.state}
-                    onChangeText={(v: any) => update('state', v)}
-                  />
-                  {errors.state && <Text style={errorTextStyle}>{errors.state}</Text>}
-
-                  <Input
-                    label="City"
-                    placeholder="Enter city"
-                    value={formData.city}
-                    onChangeText={(v: any) => update('city', v)}
-                  />
-                  {errors.city && <Text style={errorTextStyle}>{errors.city}</Text>}
-
-                  <Input
-                    label="Mobile"
-                    placeholder="Enter mobile number"
-                    value={formData.mobile}
-                    onChangeText={(v: any) => update('mobile', v)}
-                  />
-                  {errors.mobile && <Text style={errorTextStyle}>{errors.mobile}</Text>}
-                </View>
-              )}
-            </View>
-          </ScrollView>
-
-          {/* Footer */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              alignItems: 'center',
-              gap: 10,
-              marginTop: 20,
-            }}
-          >
-            <View style={{ flex: isMobile ? 1 : 0, minWidth: isMobile ? 0 : 100 }}>
-              <Button
-                title={currentStep === 1 ? 'Cancel' : 'Back'}
-                variant="ghost"
-                onPress={currentStep === 1 ? onClose : prevStep}
-              />
-            </View>
-
-            <View style={{ flex: isMobile ? 2 : 0, minWidth: isMobile ? 0 : 200 }}>
-              <Button
-                title={
-                  currentStep === 2
-                    ? initialData
+                    {initialData
                       ? 'Update Player'
-                      : 'Register Player'
-                    : 'Next Step'
+                      : 'Register New Player'}
+                  </Text>
+
+                  <TouchableOpacity
+                    onPress={onClose}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        color:
+                          theme.colors
+                            .textSecondary,
+                      }}
+                    >
+                      ✕
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <Text
+                  style={{
+                    color:
+                      theme.colors
+                        .textSecondary,
+                    fontSize: 12,
+                    marginTop: 2,
+                  }}
+                >
+                  Step {currentStep} of 2
+                </Text>
+              </View>
+
+              {/* ================================================= */}
+              {/* STEPPER */}
+              {/* ================================================= */}
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  marginBottom: 20,
+                  gap: 10,
+                }}
+              >
+                {[
+                  'Player Details',
+                  'Contact',
+                ].map(
+                  (label, i) => (
+                    <View
+                      key={label}
+                      style={{
+                        flex: 1,
+                        height: 4,
+                        borderRadius: 2,
+                        backgroundColor:
+                          currentStep >=
+                          i + 1
+                            ? theme
+                                .colors
+                                .primary
+                            : '#e2e8f0',
+                      }}
+                    />
+                  )
+                )}
+              </View>
+
+              {/* ================================================= */}
+              {/* FORM */}
+              {/* ================================================= */}
+
+              <ScrollView
+                showsVerticalScrollIndicator={
+                  false
                 }
-                onPress={handleSave}
-              />
+                style={{
+                  maxHeight:
+                    scrollMaxHeight,
+                }}
+              >
+                <View
+                  style={{
+                    gap:
+                      isMobile
+                        ? 8
+                        : 12,
+                  }}
+                >
+                  {/* ================================================= */}
+                  {/* STEP 1 */}
+                  {/* ================================================= */}
+
+                  {currentStep ===
+                    1 && (
+                    <View
+                      style={{
+                        gap:
+                          isMobile
+                            ? 8
+                            : 12,
+                      }}
+                    >
+                      {/* PLAYER NAME */}
+
+                      <View>
+                        <Input
+                          label="Player Name"
+                          placeholder="Enter player name"
+                          value={
+                            formData.name
+                          }
+                          onChangeText={(
+                            v: any
+                          ) =>
+                            update(
+                              'name',
+                              v
+                            )
+                          }
+                        />
+
+                        {errors.name && (
+                          <Text
+                            style={
+                              errorTextStyle
+                            }
+                          >
+                            {
+                              errors.name
+                            }
+                          </Text>
+                        )}
+                      </View>
+
+                      {/* AGE + WEIGHT */}
+
+                      <View
+                        style={{
+                          flexDirection:
+                            isMobile
+                              ? 'column'
+                              : 'row',
+                          gap:
+                            isMobile
+                              ? 8
+                              : 12,
+                        }}
+                      >
+                        {/* AGE */}
+
+                        <View
+                          style={{
+                            flex: 1,
+                          }}
+                        >
+                          <Input
+                            label="Age"
+                            placeholder="Enter age"
+                            value={
+                              formData.age
+                            }
+                            onChangeText={(
+                              v: any
+                            ) =>
+                              update(
+                                'age',
+                                v
+                              )
+                            }
+                          />
+
+                          {errors.age && (
+                            <Text
+                              style={
+                                errorTextStyle
+                              }
+                            >
+                              {
+                                errors.age
+                              }
+                            </Text>
+                          )}
+                        </View>
+
+                        {/* WEIGHT */}
+
+                        <View
+                          style={{
+                            flex: 1,
+                          }}
+                        >
+                          <Input
+                            label="Weight"
+                            placeholder="Enter weight"
+                            value={
+                              formData.weight
+                            }
+                            onChangeText={(
+                              v: any
+                            ) =>
+                              update(
+                                'weight',
+                                v
+                              )
+                            }
+                          />
+
+                          {errors.weight && (
+                            <Text
+                              style={
+                                errorTextStyle
+                              }
+                            >
+                              {
+                                errors.weight
+                              }
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+
+                      {/* GENDER */}
+
+                      <RadioGroup
+                        label="Gender"
+                        value={
+                          formData.gender
+                        }
+                        onChange={(
+                          v: any
+                        ) =>
+                          update(
+                            'gender',
+                            v
+                          )
+                        }
+                        options={[
+                          {
+                            label:
+                              'Male',
+                            value:
+                              'male',
+                          },
+                          {
+                            label:
+                              'Female',
+                            value:
+                              'female',
+                          },
+                        ]}
+                      />
+
+                      {errors.gender && (
+                        <Text
+                          style={
+                            errorTextStyle
+                          }
+                        >
+                          {
+                            errors.gender
+                          }
+                        </Text>
+                      )}
+
+                      {/* CATEGORY */}
+
+                      <Select
+                        label="Category"
+                        value={
+                          formData.category
+                        }
+                        onChange={(
+                          v: any
+                        ) =>
+                          update(
+                            'category',
+                            v
+                          )
+                        }
+                        options={[
+                          {
+                            label:
+                              'Under-15',
+                            value:
+                              'Under-15',
+                          },
+                          {
+                            label:
+                              'Under-19',
+                            value:
+                              'Under-19',
+                          },
+                          {
+                            label:
+                              'Open',
+                            value:
+                              'Open',
+                          },
+                        ]}
+                      />
+
+                      {errors.category && (
+                        <Text
+                          style={
+                            errorTextStyle
+                          }
+                        >
+                          {
+                            errors.category
+                          }
+                        </Text>
+                      )}
+                    </View>
+                  )}
+
+                  {/* ================================================= */}
+                  {/* STEP 2 */}
+                  {/* ================================================= */}
+
+                  {currentStep ===
+                    2 && (
+                    <View
+                      style={{
+                        gap:
+                          isMobile
+                            ? 8
+                            : 12,
+                      }}
+                    >
+                      {/* STATE */}
+
+                      <Input
+                        label="State"
+                        placeholder="Enter state"
+                        value={
+                          formData.state
+                        }
+                        onChangeText={(
+                          v: any
+                        ) =>
+                          update(
+                            'state',
+                            v
+                          )
+                        }
+                      />
+
+                      {errors.state && (
+                        <Text
+                          style={
+                            errorTextStyle
+                          }
+                        >
+                          {
+                            errors.state
+                          }
+                        </Text>
+                      )}
+
+                      {/* CITY */}
+
+                      <Input
+                        label="City"
+                        placeholder="Enter city"
+                        value={
+                          formData.city
+                        }
+                        onChangeText={(
+                          v: any
+                        ) =>
+                          update(
+                            'city',
+                            v
+                          )
+                        }
+                      />
+
+                      {errors.city && (
+                        <Text
+                          style={
+                            errorTextStyle
+                          }
+                        >
+                          {
+                            errors.city
+                          }
+                        </Text>
+                      )}
+
+                      {/* MOBILE */}
+
+                      <Input
+                        label="Mobile"
+                        placeholder="Enter 10 digit mobile number"
+                        value={
+                          formData.mobile
+                        }
+                        onChangeText={(
+                          v: any
+                        ) =>
+                          update(
+                            'mobile',
+                            v
+                          )
+                        }
+                      />
+
+                      {errors.mobile && (
+                        <Text
+                          style={
+                            errorTextStyle
+                          }
+                        >
+                          {
+                            errors.mobile
+                          }
+                        </Text>
+                      )}
+
+                      {!errors.mobile &&
+                        formData.mobile.length >
+                          0 &&
+                        formData.mobile.length <
+                          10 && (
+                          <Text
+                            style={
+                              errorTextStyle
+                            }
+                          >
+                            Mobile number must contain
+                            10 digits
+                          </Text>
+                        )}
+                    </View>
+                  )}
+                </View>
+              </ScrollView>
+
+              {/* ================================================= */}
+              {/* FOOTER */}
+              {/* ================================================= */}
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent:
+                    'flex-end',
+                  alignItems:
+                    'center',
+                  gap: 10,
+                  marginTop: 20,
+                }}
+              >
+                {/* BACK / CANCEL */}
+
+                <View
+                  style={{
+                    flex:
+                      isMobile
+                        ? 1
+                        : 0,
+                    minWidth:
+                      isMobile
+                        ? 0
+                        : 100,
+                  }}
+                >
+                  <Button
+                    title={
+                      currentStep ===
+                      1
+                        ? 'Cancel'
+                        : 'Back'
+                    }
+                    variant="ghost"
+                    onPress={
+                      currentStep ===
+                      1
+                        ? onClose
+                        : prevStep
+                    }
+                  />
+                </View>
+
+                {/* NEXT / REGISTER */}
+
+                <View
+                  style={{
+                    flex:
+                      isMobile
+                        ? 2
+                        : 0,
+                    minWidth:
+                      isMobile
+                        ? 0
+                        : 200,
+                  }}
+                >
+                  <Button
+                    title={
+                      currentStep ===
+                      2
+                        ? initialData
+                          ? 'Update Player'
+                          : 'Register Player'
+                        : 'Next Step'
+                    }
+                    onPress={
+                      handleSave
+                    }
+                  />
+                </View>
+              </View>
             </View>
-          </View>
+          </Card>
         </View>
-      </Card>
-    </View>
-    </View>
+      </View>
     </Modal>
   );
 }

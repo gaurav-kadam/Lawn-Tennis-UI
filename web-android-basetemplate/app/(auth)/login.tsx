@@ -1,30 +1,7 @@
-// import { useRouter } from 'expo-router';
-// import { Text, View } from 'react-native';
-// import Button from '../../components/ui/Button';
-// import { useAuth } from '../../hooks/fake_auth';
-
-// export default function Login() {
-//   const router = useRouter();
-//   const { login } = useAuth();
-
-//   return (
-//     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      
-//       <Text>Login Screen</Text>
-
-//       <Button
-//         title="GO TO DASHBOARD"
-//         onPress={() => {
-//           login(); // ✅ set flag
-//           router.replace('/dashboard'); // ✅ go inside app
-//         }}
-//       />
-//     </View>
-//   );
-// }
 import React, { useState } from 'react';
 
 import {
+  ActivityIndicator,
   Text,
   useWindowDimensions,
   View,
@@ -80,21 +57,6 @@ export default function Login() {
         password
       );
 
-      if (loading) {
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
-      <ActivityIndicator size="large" />
-    </View>
-  );
-}
-
       router.replace('/dashboard1');
 
     } catch (err: any) {
@@ -112,11 +74,26 @@ export default function Login() {
     }
   };
 
-  const createUser =  () => {
-console.log('hey working');
- router.push('./create')
-  };
+const createUser = () => {
+  router.push('./create');
+};
 
+if (loading) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <ActivityIndicator
+        size="large"
+        color={theme.colors.primary}
+      />
+    </View>
+  );
+}
 
 
   return (
@@ -158,7 +135,7 @@ console.log('hey working');
               color: '#FFFFFF',
             }}
           >
-            WRESTLING
+            LAWN TENNIS
           </Text>
 
           <Text
@@ -225,7 +202,7 @@ console.log('hey working');
                   color: theme.colors.primary,
                 }}
               >
-                WRESTLING
+                LAWN TENNIS
               </Text>
 
             </View>

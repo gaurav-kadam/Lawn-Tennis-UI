@@ -36,9 +36,7 @@ export default function WebLayout({ children }: any) {
     { name: 'Players', icon:'people',path: '/players' },
     { name: 'Officials', icon:'shield', path: '/officials' },
     { name: 'Matches',icon:'list' ,path: '/matches' },
-    { name: 'MatchScreen', icon : 'person', path: '/MatchScreen' },
     { name: 'User Management',icon:'person', path: '/users' },
-    { name: 'Tennis Match', path: '/StartTennisMatch', icon: 'tennisball' },
   ];
 
   useEffect(() => {

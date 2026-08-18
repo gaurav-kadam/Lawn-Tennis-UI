@@ -19,6 +19,90 @@ export default function MatchCardList({
       ? matches.data
       : [];
 
+      const getPlayerName = (match: any, playerKey: string) => {
+  const nameKey = `${playerKey}_name`;
+
+  if (match?.[nameKey]) {
+    return match[nameKey];
+  }
+
+  const playerCode = match?.[playerKey];
+
+  if (
+    playerCode === undefined ||
+    playerCode === null ||
+    playerCode === ''
+  ) {
+    return '—';
+  }
+
+  return String(playerCode);
+};
+
+const getMatchType = (match: any) => {
+  const rawType = String(
+    match?.match_type ||
+    match?.matchType ||
+    'SINGLES'
+  )
+    .trim()
+    .toUpperCase();
+
+  return rawType === 'DOUBLES'
+    ? 'DOUBLES'
+    : 'SINGLES';
+};
+
+const getSideA = (match: any) => {
+  const matchType = getMatchType(match);
+
+  const player1 =
+    match?.player1_name ||
+    getPlayerName(match, 'player1') ||
+    match?.red_player_name ||
+    match?.red_player ||
+    '—';
+
+  if (matchType !== 'DOUBLES') {
+    return player1;
+  }
+
+  const player2 =
+    match?.player2_name ||
+    getPlayerName(match, 'player2') ||
+    match?.blue_player_name ||
+    match?.blue_player ||
+    '—';
+
+  return `${player1} / ${player2}`;
+};
+
+const getSideB = (match: any) => {
+  const matchType = getMatchType(match);
+
+  if (matchType !== 'DOUBLES') {
+    return (
+      match?.player2_name ||
+      getPlayerName(match, 'player2') ||
+      match?.blue_player_name ||
+      match?.blue_player ||
+      '—'
+    );
+  }
+
+  const player3 =
+    match?.player3_name ||
+    getPlayerName(match, 'player3') ||
+    '—';
+
+  const player4 =
+    match?.player4_name ||
+    getPlayerName(match, 'player4') ||
+    '—';
+
+  return `${player3} / ${player4}`;
+};
+
   return (
     <View style={{ gap: 14 }}>
       {matchList.length > 0 ? (
@@ -50,15 +134,19 @@ export default function MatchCardList({
                 </Text>
 
                 <Text style={styles.label(theme)}>
-                  Age Category: {match.age_category || '—'}
+                  Match Category: {match.age_category || '—'}
+                </Text>
+
+               <Text style={styles.label(theme)}>
+                  Side A: {getSideA(match)}
+                </Text>
+
+               <Text style={styles.label(theme)}>
+                  Side B: {getSideB(match)}
                 </Text>
 
                 <Text style={styles.label(theme)}>
-                  Red Player: {match.red_player || '—'}
-                </Text>
-
-                <Text style={styles.label(theme)}>
-                  Blue Player: {match.blue_player || '—'}
+                  Match Type: {getMatchType(match)}
                 </Text>
 
                 <Text style={styles.label(theme)}>

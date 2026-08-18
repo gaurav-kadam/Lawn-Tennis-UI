@@ -42,12 +42,11 @@ const roleName =
       'Players',
       'Officials',
       'Matches',
-      'Tennis Match',
     ].includes(item.name);
   }
 
   if (roleName === 'Scorer') {
-    return ['Matches', 'Tennis Match'].includes(item.name);
+    return ['Matches'].includes(item.name);
   }
 
   return false;
@@ -105,45 +104,47 @@ const roleName =
         </TouchableOpacity>
       ))} */}
 
-      {menu.filter(canAccessMenu).map((item: any) => (
-  <TouchableOpacity
-    key={item.path}
-    onPress={() => router.replace(item.path)}
-    style={{
-      padding: 12,
-      marginBottom: 8,
-      borderRadius: 8,
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor:
-        path === item.path
-          ? theme.colors.primary
-          : 'transparent',
-    }}
-  >
-    <Ionicons
-      name={item?.icon}
-      // size={s.iconSize}
-      color={
-        path === item.path
-          ? theme.colors.surface
-          : theme.colors.textPrimary
-      }
-    />
-
-    <Text
+{menu
+  .filter((item: any) => item.name !== 'Tennis Match')
+  .filter(canAccessMenu)
+  .map((item: any) => (
+    <TouchableOpacity
+      key={item.path}
+      onPress={() => router.replace(item.path)}
       style={{
-        marginLeft: 10,
-        color:
+        padding: 12,
+        marginBottom: 8,
+        borderRadius: 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor:
           path === item.path
-            ? '#fff'
-            : theme.colors.textPrimary,
+            ? theme.colors.primary
+            : 'transparent',
       }}
     >
-      {item.name}
-    </Text>
-  </TouchableOpacity>
-))}
+      <Ionicons
+        name={item?.icon}
+        color={
+          path === item.path
+            ? theme.colors.surface
+            : theme.colors.textPrimary
+        }
+      />
+
+      <Text
+        style={{
+          marginLeft: 10,
+          color:
+            path === item.path
+              ? '#fff'
+              : theme.colors.textPrimary,
+        }}
+      >
+        {item.name}
+      </Text>
+    </TouchableOpacity>
+  ))}
     </Animated.View>
   );
 }

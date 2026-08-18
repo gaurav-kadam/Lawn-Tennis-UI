@@ -23,6 +23,7 @@ export default function AddTournamentModal({
   onClose,
   onSave,
   initialData,
+  saving = false,
 }: any) {
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
@@ -31,6 +32,7 @@ export default function AddTournamentModal({
   const cardWidth = isMobile ? '92%' : 600;
 
   const [errors, setErrors] = useState<any>({});
+  const [formError, setFormError] = useState('');
 
   const [formData, setFormData] = useState({
     tournament_name: initialData?.tournament_name || '',
@@ -46,6 +48,7 @@ export default function AddTournamentModal({
   useEffect(() => {
     if (visible) {
       setErrors({});
+      setFormError('');
       setFormData({
         tournament_name: initialData?.tournament_name || '',
         start_date: initialData?.start_date || '',
@@ -70,6 +73,10 @@ export default function AddTournamentModal({
         ...prevErrors,
         [field]: null,
       }));
+    }
+
+    if (formError) {
+      setFormError('');
     }
   };
 
@@ -130,12 +137,45 @@ export default function AddTournamentModal({
     return Object.keys(newErrors).length === 0;
   };
 
+  const buildTournamentCode = () => {
+    const namePart = formData.tournament_name
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_|_$/g, '')
+      .slice(0, 12);
+
+    const datePart = formData.start_date.replace(/-/g, '');
+
+    const uniquePart = Date.now().toString(36).toUpperCase();
+
+    return `${namePart || 'TOURNAMENT'}_${datePart || uniquePart}_${uniquePart}`;
+  };
+
   const handleCreate = () => {
-    if (validate()) {
-      onSave({
-        ...formData,
-      });
+    if (!validate()) {
+      // Alert.alert Web वर काम करत नाही, म्हणून आपला स्वतःचा
+      // on-screen Error Banner दाखवतोय, जो User ला लगेच दिसेल
+      setFormError(
+        'Please fill all required fields — scroll down to check Gender, State, City and Venue too.'
+      );
+      return;
     }
+
+    setFormError('');
+
+    onSave({
+      tournament_name: formData.tournament_name.trim(),
+      start_date: formData.start_date,
+      end_date: formData.end_date,
+      section: formData.section,
+      gender: formData.gender,
+      state: formData.state.trim(),
+      city: formData.city.trim(),
+      venue: formData.venue.trim(),
+      tournament_code: initialData?.tournament_code || buildTournamentCode(),
+      is_active: initialData?.is_active ?? true,
+    });
   };
 
   const errorTextStyle = {
@@ -187,6 +227,29 @@ export default function AddTournamentModal({
               </TouchableOpacity>
             </View>
           </View>
+
+          {/* ---------- ERROR BANNER (Alert.alert ऐवजी, Web वर बरोबर दिसणारं) ---------- */}
+          {formError !== '' && (
+            <View
+              style={{
+                backgroundColor: '#FEE2E2',
+                borderRadius: 8,
+                paddingVertical: 8,
+                paddingHorizontal: 12,
+                marginBottom: 12,
+              }}
+            >
+              <Text
+                style={{
+                  color: '#B91C1C',
+                  fontSize: 13,
+                  lineHeight: 18,
+                }}
+              >
+                {formError}
+              </Text>
+            </View>
+          )}
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -375,6 +438,8 @@ export default function AddTournamentModal({
                     : 'Create Tournament'
                 }
                 onPress={handleCreate}
+                loading={saving}
+                disabled={saving}
               />
             </View>
           </View>

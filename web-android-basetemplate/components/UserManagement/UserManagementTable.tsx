@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import {
     ScrollView,
@@ -21,8 +21,6 @@ export default function UserManagementTable({
 }: any) {
     const theme = useTheme();
 
-    const [hoveredRow, setHoveredRow] =
-        useState<number | null>(null);
 
     return (
         <View
@@ -135,18 +133,9 @@ export default function UserManagementTable({
                                     t: any,
                                     index: number
                                 ) => {
-                                    const isHovered =
-                                        hoveredRow === t.id;
-
                                     return (
                                         <View
                                             key={t.id}
-                                            onMouseEnter={() =>
-                                                setHoveredRow(t.id)
-                                            }
-                                            onMouseLeave={() =>
-                                                setHoveredRow(null)
-                                            }
                                             style={{
                                                 flexDirection: 'row',
 
@@ -165,10 +154,7 @@ export default function UserManagementTable({
                                                 borderBottomColor:
                                                     'rgba(15,23,42,0.05)',
 
-                                                backgroundColor:
-                                                    isHovered
-                                                        ? '#F8FAFC'
-                                                        : '#FFFFFF',
+                                                backgroundColor: '#FFFFFF',
 
                                                 transitionDuration:
                                                     '120ms',

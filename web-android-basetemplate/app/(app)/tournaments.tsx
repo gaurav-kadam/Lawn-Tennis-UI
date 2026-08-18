@@ -38,6 +38,7 @@ export default function TournamentsScreen() {
   const [search, setSearch] = useState('');
   const [successConfig, setSuccessConfig] = useState<{ visible: boolean; actionType: ActionType }>({ visible: false, actionType: 'CREATE' });
   const [confirmDelete, setConfirmDelete] = useState<{ visible: boolean; id: any; loading: boolean }>({ visible: false, id: null, loading: false });
+  const [savingTournament, setSavingTournament] = useState(false);
 
   const showSuccess = (actionType: ActionType) => setSuccessConfig({ visible: true, actionType });
   const closeSuccess = () => setSuccessConfig(prev => ({ ...prev, visible: false }));
@@ -71,18 +72,33 @@ export default function TournamentsScreen() {
   };
 
   const handleSave = async (data: any) => {
+    if (savingTournament) return;
+
     try {
+      setSavingTournament(true);
       const isEdit = !!editingData;
       if (isEdit) {
         await tournamentService.updateTournament(editingData.id, data);
       } else {
         await tournamentService.createTournament(data);
       }
-      reload();
+      await reload();
       closeModal();
       showSuccess(isEdit ? 'UPDATE' : 'CREATE');
-    } catch (err) {
-      Alert.alert('Error', 'Failed to save tournament data.');
+    } catch (err: any) {
+      const apiMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.detail ||
+        err?.response?.data?.error ||
+        (err?.response?.data?.errors
+          ? Object.values(err.response.data.errors).flat().join('\n')
+          : '') ||
+        'Failed to save tournament data.';
+
+      console.log('Tournament save failed:', err?.response?.data || err);
+      Alert.alert('Error', apiMessage);
+    } finally {
+      setSavingTournament(false);
     }
   };
 
@@ -227,6 +243,7 @@ export default function TournamentsScreen() {
         onSave={handleSave}
         onClose={closeModal}
         initialData={editingData}
+        saving={savingTournament}
       />
 
       <ConfirmActionModal
