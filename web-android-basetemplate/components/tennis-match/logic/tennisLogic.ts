@@ -77,6 +77,13 @@ const pointWonByTeam = (
     teamToPlayer(team)
   );
 
+const resetGameState = (
+  state: TennisMatchState
+): void => {
+  state.player1Points = 0;
+  state.player2Points = 0;
+  state.serveNumber = 1;
+};
 
 /* =========================================================
    NORMAL GAME
@@ -185,36 +192,6 @@ export function getServerForTiebreak(
   );
 }
 
-function getDoublesServerForTiebreak(
-  firstServer: PlayerId,
-  pointsPlayed: number,
-  doublesServeOrder: PlayerId[]
-): PlayerId {
-
-  if (doublesServeOrder.length !== 4) {
-    return firstServer;
-  }
-
-  const firstServerIndex =
-    doublesServeOrder.indexOf(firstServer);
-
-  if (firstServerIndex === -1) {
-    return firstServer;
-  }
-
-  const offset =
-    Math.ceil(pointsPlayed / 2);
-
-  const serverIndex =
-    (
-      firstServerIndex + offset
-    ) % doublesServeOrder.length;
-
-  return doublesServeOrder[
-    serverIndex
-  ];
-}
-
 /* =========================================================
    SET LOGIC
 ========================================================= */
@@ -321,9 +298,7 @@ function handleNormalPoint(
   winner: PlayerId
 ): TennisMatchState {
 
-  const next = {
-    ...state,
-  };
+  const next = state;
 
   const winningTeam =
     getTeamForPlayer(
@@ -362,9 +337,7 @@ function handleTiebreakPoint(
   winner: PlayerId
 ): TennisMatchState {
 
-  const next = {
-    ...state,
-  };
+  const next = state;
 
   const firstServer =
     next.tiebreakFirstServer ??
@@ -440,17 +413,14 @@ function finishGame(
   state: TennisMatchState,
   winner: PlayerId
 ): TennisMatchState {
-  const next = {
-    ...state,
-  };
+ const next = state;
 
   if (winner === 'PLAYER1') {
     next.player1Games += 1;
   } else {
     next.player2Games += 1;
   }
-  resetGamePoints(next);
-
+  resetGameState(next);
   /*
    * DOUBLES SERVER ROTATION
    */
@@ -519,13 +489,6 @@ function finishGame(
   return next;
 }
 
-const resetGamePoints = (
-  state: TennisMatchState
-): void => {
-  state.player1Points = 0;
-  state.player2Points = 0;
-  state.serveNumber = 1;
-};
 const resetTiebreakState = (
   state: TennisMatchState
 ): void => {
@@ -544,9 +507,7 @@ function finishSet(
   winner: PlayerId,
   wasTiebreak: boolean
 ): TennisMatchState {
-  const next = {
-    ...state,
-  };
+ const next = state;
 
   next.completedSets = [
     ...next.completedSets,
@@ -592,8 +553,7 @@ function finishSet(
   next.player1Games = 0;
   next.player2Games = 0;
 
-  resetGamePoints(next);
-
+  resetGameState(next);
   next.isTiebreak = false;
 
   resetTiebreakState(next);
@@ -739,17 +699,6 @@ const recordOpposingPointAction = (
   };
 };
 
-const recordDoubleFault = (
-  state: TennisMatchState,
-  player: PlayerId
-): TennisMatchState => {
-  return recordOpposingPointAction(
-    state,
-    'DOUBLE_FAULT',
-    player
-  );
-};
-
 const recordNonScoringAction = (
   state: TennisMatchState,
   action: TennisEventType,
@@ -786,97 +735,57 @@ export function recordAction(
     return state;
   }
 
-  /*
-   * ACE
-   */
-if (action === 'ACE') {
-  return recordPointAction(
-    state,
-    'ACE',
-    player
-  );
-}
+  switch (action) {
+    case 'ACE':
+    case 'WINNER':
+    case 'VOLLEY':
+    case 'POINT':
+      return recordPointAction(
+        state,
+        action,
+        player
+      );
 
-  /*
-   * WINNER
-   */
-if (action === 'WINNER') {
-  return recordPointAction(
-    state,
-    'WINNER',
-    player
-  );
-}
-  /*
-   * UNFORCED ERROR
-   */
+    case 'UNFORCED_ERROR':
+      return recordOpposingPointAction(
+        state,
+        action,
+        player
+      );
 
-  if (
-  action === 'UNFORCED_ERROR'
-) {
-  return recordOpposingPointAction(
-    state,
-    'UNFORCED_ERROR',
-    player
-  );
-}
+   case 'DOUBLE_FAULT':
+      return recordOpposingPointAction(
+        state,
+        'DOUBLE_FAULT',
+        player
+      );
 
-  /*
-   * VOLLEY
-   */
+    case 'FAULT':
+      if (state.serveNumber === 2) {
+          return recordOpposingPointAction(
+          state,
+        'DOUBLE_FAULT',
+        player
+      );
+    }
 
-  if (action === 'VOLLEY') {
-  return recordPointAction(
-    state,
-    'VOLLEY',
-    player
-  );
-}
-  /*
-   * DOUBLE FAULT
-   */
+      return recordNonScoringAction(
+        state,
+        'FAULT',
+        player,
+        {
+          serveNumber: 2,
+        }
+      );
 
-if (
-  action === 'DOUBLE_FAULT'
-) {
-  return recordDoubleFault(
-    state,
-    player
-  );
-}
-  /*
-   * FAULT
-   */
+    case 'SERVE':
+      return recordNonScoringAction(
+        state,
+        'SERVE',
+        player
+      );
 
-if (
-  state.serveNumber === 2
-) {
-  return recordDoubleFault(
-    state,
-    player
-  );
-}
-  /*
-   * SERVE
-   */
-
-  if (action === 'SERVE') {
-  return recordNonScoringAction(
-    state,
-    'SERVE',
-    player
-  );
-}
-  /*
-   * DIRECT POINT
-   */
-
- if (action === 'POINT') {
-  return recordPointAction(
-    state,
-    'POINT',
-    player
-  );
-}
-  return state;
+    default:
+      return state;
+  }
 }
