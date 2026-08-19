@@ -22,22 +22,11 @@ export const setupInterceptors = (
           'access_token'
         );
 
-      // DEBUG LOG
-      console.log(
-        'TOKEN IN INTERCEPTOR:',
-        token
-      );
-
       if (token) {
 
         config.headers.Authorization =
           `Bearer ${token}`;
-
-        // DEBUG LOG
-        console.log(
-          'AUTH HEADER:',
-          config.headers.Authorization
-        );
+          
       }
 
       return config;

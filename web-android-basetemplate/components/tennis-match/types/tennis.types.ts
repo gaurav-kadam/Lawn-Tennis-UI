@@ -60,6 +60,14 @@ export type TennisAction = {
   player: PlayerId;
 };
 
+export type TennisEventRecord = {
+  id: string;
+  type: TennisEventType;
+  player: PlayerId;
+  elapsedSeconds: number;
+  recordedAt: number;
+};
+
 
 export type TennisMatchState = {
 

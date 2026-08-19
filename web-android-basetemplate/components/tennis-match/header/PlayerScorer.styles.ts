@@ -39,7 +39,7 @@ import { useTheme } from '@/theme/themeContext';
     paddingHorizontal: 12,
   },
   matchStripText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
   },
   matchStripDot: {
@@ -54,7 +54,7 @@ import { useTheme } from '@/theme/themeContext';
   columnLabel: {
     flex: 1,
     minWidth: 42,
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     textAlign: 'center',
     textTransform: 'uppercase',
@@ -127,7 +127,7 @@ import { useTheme } from '@/theme/themeContext';
   },
   infoTitle: {
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '900',
     textTransform: 'uppercase',
     marginBottom: 2,
@@ -138,7 +138,7 @@ import { useTheme } from '@/theme/themeContext';
     gap: 10,
   },
   infoLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     textTransform: 'uppercase',
   },

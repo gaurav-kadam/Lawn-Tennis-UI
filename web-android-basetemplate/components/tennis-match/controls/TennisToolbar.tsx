@@ -11,7 +11,7 @@ type Props = {
   onVolley?: () => void;
   onServe?: () => void;
   onUndo?: () => void;
-  onNextGame?: () => void;
+  // onNextGame?: () => void;
   disabled?: boolean;
   undoDisabled?: boolean;
 };
@@ -25,7 +25,7 @@ export default function TennisToolbar({
   onVolley = () => {},
   onServe = () => {},
   onUndo = () => {},
-  onNextGame = () => {},
+  // onNextGame = () => {},
   disabled = false,
   undoDisabled = false,
 }: Props) {
@@ -39,7 +39,7 @@ export default function TennisToolbar({
     { label: 'Volley', onPress: onVolley },
     { label: 'Serve', onPress: onServe },
     { label: 'Undo', onPress: onUndo, disabled: undoDisabled, primary: true },
-    { label: 'Next Game', onPress: onNextGame },
+    // { label: 'Next Game', onPress: onNextGame },
   ];
 
   return (
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   buttonText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '800',
     textAlign: 'center',
   },

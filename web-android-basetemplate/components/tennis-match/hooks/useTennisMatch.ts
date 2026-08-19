@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef,useState } from 'react';
 
 import {
   MatchFormat,
   MatchType,
   PlayerId,
   TennisEventType,
+  TennisEventRecord,
   TennisMatchState,
 } from '../../tennis-match/types/tennis.types';
 
@@ -203,48 +204,86 @@ export function useTennisMatch(
       )
     );
 
+    const [events, setEvents] =
+    useState<TennisEventRecord[]>([]);
+
+    const eventSequenceRef = useRef(0);
+
+    const createEvent = (
+      type: TennisEventType,
+      player: PlayerId,
+      elapsedSeconds: number
+    ): TennisEventRecord => ({
+      id: `${Date.now()}-${eventSequenceRef.current++}`,
+      type,
+      player,
+      elapsedSeconds: Math.max(
+        0,
+        Math.floor(elapsedSeconds)
+      ),
+      recordedAt: Date.now(),
+    });
 
   // =======================================================
   // ADD DIRECT POINT
   // =======================================================
 
-  const addPoint = (winner: PlayerId) => {
+ const addPoint = (
+  winner: PlayerId,
+  elapsedSeconds: number
+) => {
+  if (state.matchWinner) {
+    return;
+  }
 
-    if (state.matchWinner) {
-      return;
-    }
+  const next = recordAction(
+    state,
+    'POINT',
+    winner
+  );
 
-    const next = pointWon(
-      state,
-      winner
-    );
+  setState(next);
 
-    setState(next);
-  };
-
+  setEvents((previous) => [
+    createEvent(
+      next.lastAction?.type ?? 'POINT',
+      winner,
+      elapsedSeconds
+    ),
+    ...previous,
+  ]);
+};
 
   // =======================================================
   // RECORD MATCH ACTION
   // =======================================================
 
-  const recordMatchAction = (
-    action: TennisEventType,
-    player: PlayerId
-  ) => {
+const recordMatchAction = (
+  action: TennisEventType,
+  player: PlayerId,
+  elapsedSeconds: number
+) => {
+  if (state.matchWinner) {
+    return;
+  }
 
-    if (state.matchWinner) {
-      return;
-    }
+  const next = recordAction(
+    state,
+    action,
+    player
+  );
 
-    const next = recordAction(
-      state,
-      action,
-      player
-    );
+  setState(next);
 
-    setState(next);
-  };
-
+  setEvents((previous) => [
+    createEvent(
+      next.lastAction?.type ?? action,
+      player,
+      elapsedSeconds
+    ),
+    ...previous,
+  ]);
+};
 
   // =======================================================
   // UNDO
@@ -267,6 +306,8 @@ export function useTennisMatch(
       history:
         remainingHistory,
     });
+    setEvents((previousEvents) =>
+    previousEvents.slice(1))
   };
 
 
@@ -288,6 +329,8 @@ export function useTennisMatch(
         doublesServeOrder
       )
     );
+    setEvents([]);
+    eventSequenceRef.current = 0;
   };
 
 
@@ -296,18 +339,13 @@ export function useTennisMatch(
   // =======================================================
 
   return {
-
-    state,
-
-    addPoint,
-
-    recordMatchAction,
-
-    undo,
-
-    resetMatch,
-
-    canUndo:
-      state.history.length > 0,
-  };
+  state,
+  addPoint,
+  recordMatchAction,
+  events,
+  undo,
+  resetMatch,
+  canUndo:
+    state.history.length > 0,
+};
 }

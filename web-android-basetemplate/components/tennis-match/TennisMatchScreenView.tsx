@@ -53,6 +53,7 @@ const {
     state,
     addPoint,
     recordMatchAction,
+    events,
     undo,
     canUndo,
   } = useTennisMatch(
@@ -203,12 +204,24 @@ const {
     selectedPlayer={selectedPlayer}
     onPlayerChange={setSelectedPlayer}
 
-    onAddPoint={addPoint}
-    onMatchAction={recordMatchAction}
+    onAddPoint={(player) =>
+      addPoint(
+        player,
+        elapsedSeconds
+      )
+    }
 
+    onMatchAction={(action, player) =>
+      recordMatchAction(
+        action,
+        player,
+        elapsedSeconds
+      )
+    }
   onUndo={undo}
   canUndo={canUndo}
   scoringEnabled={scoringEnabled}
+  recentEvents={events}
 />
 </View>
 </View>

@@ -1,5 +1,8 @@
 import React from 'react';
-import { View } from 'react-native';
+import {
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
 import TennisCourt from './court/TennisCourt';
 import ActionPlayerSelector from './controls/ActionPlayerSelector';
@@ -8,11 +11,14 @@ import PointButtons from './controls/PointButtons';
 import TennisToolbar from './controls/TennisToolbar';
 import PlayerScorer from './header/PlayerScorer';
 
+import RecentEvents from './events/RecentEvents';
+
 import {
   MatchFormat,
   MatchType,
   PlayerId,
   TennisEventType,
+  TennisEventRecord,
   TennisMatchState,
 } from './types/tennis.types';
 
@@ -23,6 +29,8 @@ type Props = {
 
   matchType: MatchType;
   matchFormat: MatchFormat;
+
+  recentEvents: TennisEventRecord[];
 
   player1Name: string;
   player2Name: string;
@@ -84,7 +92,15 @@ export default function MatchBoard({
   onUndo,
   canUndo,
   scoringEnabled,
+
+  recentEvents
 }: Props) {
+  const { width } =
+    useWindowDimensions();
+
+  const showSideEvents =
+    width >= 1050;
+
   const winnerName = state.matchWinner
     ? state.matchWinner === 'PLAYER1'
       ? team1DisplayName
@@ -127,9 +143,34 @@ export default function MatchBoard({
           COURT
       ==================================================== */}
 
-      <View style={styles.courtContainer}>
-        <TennisCourt />
-      </View>
+      <View
+  style={[
+    styles.courtRow,
+    !showSideEvents &&
+      styles.courtRowCompact,
+  ]}
+>
+  <View
+    style={styles.courtContainer}
+  >
+    <TennisCourt />
+  </View>
+
+  <RecentEvents
+    events={recentEvents}
+    player1Name={player1Name}
+    player2Name={player2Name}
+    player3Name={player3Name}
+    player4Name={player4Name}
+    team1DisplayName={
+      team1DisplayName
+    }
+    team2DisplayName={
+      team2DisplayName
+    }
+    compact={!showSideEvents}
+  />
+</View>
 
       {/* ====================================================
           ACTION PLAYER

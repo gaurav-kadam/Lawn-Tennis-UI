@@ -63,7 +63,6 @@ export function AuthProvider({
       setUser(storedUser);
       setRole(normalizeRole(storedUser));
     } catch (err) {
-      console.log(err);
       setIsLoggedIn(false);
       setUser(null);
       setRole(null);

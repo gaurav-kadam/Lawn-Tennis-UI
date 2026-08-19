@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
 
   playerName: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
   },
 });

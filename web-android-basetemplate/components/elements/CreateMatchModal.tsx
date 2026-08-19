@@ -763,157 +763,143 @@ const nextStep = () => {
   };
 
 const handleFinalSave = () => {
-  console.log('========== CREATE MATCH CLICKED ==========');
+  console.log('========== UPDATE/CREATE MATCH ==========');
   console.log('CURRENT FORM DATA:', formData);
 
   const isValid = validateStep();
 
-  console.log('VALIDATION RESULT:', isValid);
-  console.log('VALIDATION ERRORS:', errors);
-
   if (!isValid) {
-    console.log('CREATE MATCH STOPPED BECAUSE VALIDATION FAILED');
+    console.log('VALIDATION FAILED');
     return;
   }
-const selectedPlayers = [
-  formData.player1,
-  formData.player2,
-  formData.player3,
-  formData.player4,
-].filter(Boolean);
 
-const serviceOrder =
-  formData.matchType === 'DOUBLES'
-    ? formData.serviceOrder.map((playerCode: string) => {
-        const index = selectedPlayers.indexOf(playerCode);
+  const selectedPlayers = [
+    formData.player1,
+    formData.player2,
+    formData.player3,
+    formData.player4,
+  ].filter(Boolean);
 
-        return `PLAYER${index + 1}`;
-      })
-    : [];
+  const serviceOrder =
+    formData.matchType === 'DOUBLES'
+      ? formData.serviceOrder.map(
+          (playerCode: string) => {
+            const index =
+              selectedPlayers.indexOf(playerCode);
+
+            return `PLAYER${index + 1}`;
+          }
+        )
+      : [];
+
   const payload = {
-    // =====================================================
-    // TOURNAMENT
-    // =====================================================
+    tournament_code:
+      String(formData.tournamentId),
 
-    tournament_code: String(formData.tournamentId),
+    match_date:
+      formData.matchDate,
 
-    // =====================================================
-    // SCHEDULE
-    // =====================================================
+    match_time:
+      formData.matchTime,
 
-    match_date: formData.matchDate,
-    match_time: formData.matchTime,
+    court_no:
+      String(formData.courtNo),
 
-    court_no: String(formData.courtNo),
-    match_no: String(formData.matchNo),
+    match_no:
+      String(formData.matchNo),
 
-    // =====================================================
-    // TENNIS CONFIGURATION
-    // =====================================================
+    match_type:
+      formData.matchType,
 
-    match_type: formData.matchType,
+    match_format:
+      formData.matchFormat,
 
-    match_format: formData.matchFormat,
+    match_category:
+      formData.matchCategory,
 
-    match_category: formData.matchCategory,
+    age_category:
+      formData.matchCategory,
 
-    age_category: formData.matchCategory,
+    gender:
+      formData.gender,
 
-    gender: formData.gender,
+    round:
+      formData.round || null,
 
-    round_name: formData.round || null,
-   // =====================================================
-// PLAYERS
-// =====================================================
+    // -------------------------
+    // PLAYERS
+    // -------------------------
 
-player1: String(formData.player1),
+    player1:
+      String(formData.player1),
 
-player2: String(formData.player2),
+    player2:
+      String(formData.player2),
 
-// Backend requires player names
-player1_name: getSelectedPlayerName(
-  String(formData.player1)
-),
+    player1_name:
+      getSelectedPlayerName(
+        String(formData.player1)
+      ),
 
-player2_name: getSelectedPlayerName(
-  String(formData.player2)
-),
+    player2_name:
+      getSelectedPlayerName(
+        String(formData.player2)
+      ),
 
-player3:
-  formData.matchType === 'DOUBLES'
-    ? String(formData.player3)
-    : null,
+    player3:
+      formData.matchType === 'DOUBLES'
+        ? String(formData.player3)
+        : null,
 
-player4:
-  formData.matchType === 'DOUBLES'
-    ? String(formData.player4)
-    : null,
+    player4:
+      formData.matchType === 'DOUBLES'
+        ? String(formData.player4)
+        : null,
 
-player3_name:
-  formData.matchType === 'DOUBLES'
-    ? getSelectedPlayerName(
-        String(formData.player3)
-      )
-    : null,
+    player3_name:
+      formData.matchType === 'DOUBLES'
+        ? getSelectedPlayerName(
+            String(formData.player3)
+          )
+        : null,
 
-player4_name:
-  formData.matchType === 'DOUBLES'
-    ? getSelectedPlayerName(
-        String(formData.player4)
-      )
-    : null,
-
-    // =====================================================
-    // DOUBLES SERVICE ORDER
-    // =====================================================
+    player4_name:
+      formData.matchType === 'DOUBLES'
+        ? getSelectedPlayerName(
+            String(formData.player4)
+          )
+        : null,
 
     service_order:
-    formData.matchType === 'DOUBLES'
-    ? serviceOrder
-    : [],
+      serviceOrder,
 
-    // =====================================================
+    // -------------------------
     // OFFICIALS
-    // =====================================================
+    // -------------------------
 
-    digital_scorer_id: Number(
-      formData.digitalScorer
-    ),
+    digital_scorer_id:
+      Number(formData.digitalScorer),
 
-    referee_1_id: Number(
-      formData.referee1
-    ),
+    referee_1_id:
+      Number(formData.referee1),
 
-    referee_2_id: Number(
-      formData.referee2
-    ),
+    referee_2_id:
+      Number(formData.referee2),
   };
 
   console.log(
-    '========== FINAL TENNIS MATCH PAYLOAD =========='
+    '========== FINAL PAYLOAD =========='
   );
 
   console.log(
-    JSON.stringify(payload, null, 2)
+    JSON.stringify(
+      payload,
+      null,
+      2
+    )
   );
 
-  console.log(
-    '==============================================='
-  );
-
-  try {
-    const result = onSave(payload);
-
-    console.log(
-      'onSave() CALLED SUCCESSFULLY:',
-      result
-    );
-  } catch (error) {
-    console.error(
-      'onSave() FAILED:',
-      error
-    );
-  }
+  onSave(payload);
 };
   // -------------------------------------------------------
   // DATE / TIME HELPERS

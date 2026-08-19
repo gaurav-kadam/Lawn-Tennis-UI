@@ -79,13 +79,19 @@ export function buildMatchFormData(
       match?.player2 ||
       '',
 
-    digital_scorer_id:
-      match?.digital_scorer_id,
-
-    referee_1_id:
-      match?.referee_1_id,
-
-    referee_2_id:
-      match?.referee_2_id,
+    digitalScorer:
+      match.digital_scorer_id
+        ? String(match.digital_scorer_id)
+        : '',
+      
+    referee1:
+      match.referee_1_id
+        ? String(match.referee_1_id)
+        : '',
+      
+    referee2:
+      match.referee_2_id
+        ? String(match.referee_2_id)
+        : '',
   };
 }
