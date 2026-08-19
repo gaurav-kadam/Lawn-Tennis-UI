@@ -91,7 +91,11 @@ export default function CreateMatchModal({
 
     gender: initialData?.gender || 'Men',
 
-    round: initialData?.round || '',
+    round:
+      initialData?.round_name ||
+      initialData?.round ||
+      initialData?.roundName ||
+      '',
 
     player1:
       initialData?.player1 ||
@@ -758,189 +762,6 @@ const nextStep = () => {
     }
   };
 
-  // -------------------------------------------------------
-  // FINAL SAVE
-  // -------------------------------------------------------
-
-  // const handleFinalSave = () => {
-  //   if (!validateStep()) {
-  //     return;
-  //   }
-
-  //   /*
-  //    * Tennis payload.
-  //    *
-  //    * player1/player2 are used for singles.
-  //    *
-  //    * player1/player2/player3/player4
-  //    * are used for doubles.
-  //    *
-  //    * red_player/blue_player are retained as
-  //    * compatibility aliases for the existing
-  //    * match API so we don't unnecessarily break
-  //    * the current create-match endpoint.
-  //    */
-
-  //   const payload = {
-  //     // Match scheduling
-  //     tournament_code:
-  //       formData.tournamentId,
-
-  //     match_date:
-  //       formData.matchDate,
-
-  //     match_time:
-  //       formData.matchTime,
-
-  //     court_no:
-  //       formData.courtNo,
-
-  //     match_no:
-  //       formData.matchNo,
-
-  //     // Tennis match information
-  //     match_type:
-  //       formData.matchType,
-
-  //     match_format:
-  //       formData.matchFormat,
-
-  //     match_category:
-  //       formData.matchCategory,
-
-  //     // Keep existing backend field name
-  //     // for compatibility.
-  //     age_category:
-  //       formData.matchCategory,
-
-  //     gender:
-  //       formData.gender,
-
-  //     round:
-  //       formData.round || null,
-
-  //     // Tennis players
-  //     player1:
-  //       formData.player1,
-
-  //     player2:
-  //       formData.player2,
-
-  //     player3:
-  //       formData.matchType === 'DOUBLES'
-  //         ? formData.player3
-  //         : null,
-
-  //     player4:
-  //       formData.matchType === 'DOUBLES'
-  //         ? formData.player4
-  //         : null,
-
-  //     service_order:
-  //     formData.matchType === 'DOUBLES'
-  //     ? formData.serviceOrder
-  //     : [],
-
-  //     // Existing backend compatibility
-  //     red_player:
-  //       formData.player1,
-
-  //     blue_player:
-  //       formData.player2,
-
-  //     // Officials
-  //     digital_scorer_id:
-  //       Number(formData.digitalScorer),
-
-  //     referee_1_id:
-  //       Number(formData.referee1),
-
-  //     referee_2_id:
-  //       Number(formData.referee2),
-  //   };
-
-  //   console.log(
-  //     'TENNIS MATCH PAYLOAD:',
-  //     payload
-  //   );
-
-  //   onSave(payload);
-  // };
-
-//   const handleFinalSave = () => {
-//   if (!validateStep()) {
-//     return;
-//   }
-
-//   const payload = {
-//     // -----------------------------
-//     // MATCH
-//     // -----------------------------
-//     tournament_code: String(
-//       formData.tournamentId
-//     ),
-
-//     match_date: formData.matchDate,
-
-//     match_time: formData.matchTime,
-
-//     court_no: String(
-//       formData.courtNo
-//     ),
-
-//     match_no: String(
-//       formData.matchNo
-//     ),
-
-//     // -----------------------------
-//     // EXISTING BACKEND FIELDS
-//     // -----------------------------
-//     age_category:
-//       formData.matchCategory,
-
-//     gender:
-//       formData.gender,
-
-//     round:
-//       formData.round || null,
-
-//     // -----------------------------
-//     // PLAYERS
-//     // -----------------------------
-//     red_player:
-//       String(formData.player1),
-
-//     blue_player:
-//       String(formData.player2),
-
-//     // -----------------------------
-//     // OFFICIALS
-//     // -----------------------------
-//     digital_scorer_id:
-//       Number(formData.digitalScorer),
-
-//     referee_1_id:
-//       Number(formData.referee1),
-
-//     referee_2_id:
-//       Number(formData.referee2),
-//   };
-
-//   console.log(
-//     '========== FINAL MATCH PAYLOAD =========='
-//   );
-
-//   console.log(
-//     JSON.stringify(
-//       payload,
-//       null,
-//       2
-//     )
-//   );
-
-//   onSave(payload);
-// };
-// for tessting purpose below function
 const handleFinalSave = () => {
   console.log('========== CREATE MATCH CLICKED ==========');
   console.log('CURRENT FORM DATA:', formData);
@@ -1000,8 +821,7 @@ const serviceOrder =
 
     gender: formData.gender,
 
-    round: formData.round || null,
-
+    round_name: formData.round || null,
    // =====================================================
 // PLAYERS
 // =====================================================
