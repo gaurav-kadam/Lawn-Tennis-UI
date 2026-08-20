@@ -40,8 +40,6 @@ type Props = {
   team1DisplayName: string;
   team2DisplayName: string;
 
-  courtNo: string;
-
   p1Point: string;
   p2Point: string;
 
@@ -75,8 +73,6 @@ export default function MatchBoard({
 
   team1DisplayName,
   team2DisplayName,
-
-  courtNo,
 
   p1Point,
   p2Point,
@@ -135,8 +131,6 @@ export default function MatchBoard({
         server={state.server}
         matchType={matchType}
         matchFormat={matchFormat}
-        courtName={`Court ${courtNo}`}
-        matchStatus={matchStatus}
       />
 
       {/* ====================================================

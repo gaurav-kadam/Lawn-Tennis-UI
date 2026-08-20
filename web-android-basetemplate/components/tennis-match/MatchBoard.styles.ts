@@ -10,7 +10,7 @@ export const styles =
     },
 
     courtRow: {
-      flex: 2.35,
+      flex: 2.65,
       minHeight: 0,
       flexDirection: 'row',
       gap: 8,

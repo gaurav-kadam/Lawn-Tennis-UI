@@ -194,8 +194,6 @@ const {
     team1DisplayName={team1DisplayName}
     team2DisplayName={team2DisplayName}
 
-    courtNo={courtNo}
-
     p1Point={p1Point}
     p2Point={p2Point}
 

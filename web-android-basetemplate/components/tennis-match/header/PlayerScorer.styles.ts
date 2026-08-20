@@ -115,37 +115,5 @@ import { useTheme } from '@/theme/themeContext';
     textAlign: 'center',
     fontSize: 28,
     fontWeight: '900',
-  },
-  infoPanel: {
-    width: '20%',
-    minWidth: 190,
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 9,
-    justifyContent: 'center',
-    gap: 6,
-  },
-  infoTitle: {
-    textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '900',
-    textTransform: 'uppercase',
-    marginBottom: 2,
-  },
-  infoItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  infoLabel: {
-    fontSize: 12,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-  },
-  infoValue: {
-    flex: 1,
-    textAlign: 'right',
-    fontSize: 12,
-    fontWeight: '800',
-  },
+  }
 });

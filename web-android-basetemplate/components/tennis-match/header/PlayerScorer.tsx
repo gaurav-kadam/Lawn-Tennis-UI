@@ -11,8 +11,6 @@ import {
   SetScore,
 } from '../types/tennis.types';
 
-import InfoItem from './MatchInfo';
-
 type Props = {
   player1Name: string;
   player2Name: string;
@@ -31,8 +29,6 @@ type Props = {
   matchType: MatchType;
   matchFormat: MatchFormat;
 
-  courtName: string;
-  matchStatus: string;
 };
 
 export default function PlayerScorer({
@@ -53,8 +49,6 @@ export default function PlayerScorer({
   matchType,
   matchFormat,
 
-  courtName,
-  matchStatus,
 }: Props) {
   const theme = useTheme();
 
@@ -361,65 +355,6 @@ export default function PlayerScorer({
             </Text>
           </View>
         ))}
-      </View>
-
-      {/* ====================================================
-          MATCH INFO
-      ==================================================== */}
-
-      <View
-        style={[
-          styles.infoPanel,
-          {
-            borderColor: theme.colors.border,
-          },
-        ]}
-      >
-        <Text
-          style={[
-            styles.infoTitle,
-            {
-              color: theme.colors.primary,
-            },
-          ]}
-        >
-          Match Info
-        </Text>
-
-        <InfoItem
-          label="Court"
-          value={courtName}
-        />
-
-        <InfoItem
-          label="Format"
-          value={
-            matchFormat === 'BEST_OF_3'
-              ? 'Best of 3 Sets'
-              : 'Best of 5 Sets'
-          }
-        />
-
-        <InfoItem
-          label="Serving"
-          value={servingPlayerName}
-        />
-
-        <InfoItem
-          label="Current Game"
-          value={`${player1Games} - ${player2Games}`}
-        />
-
-        <InfoItem
-          label="Current Point"
-          value={`${player1Points} : ${player2Points}`}
-        />
-
-        <InfoItem
-          label="Status"
-          value={matchStatus}
-          accent
-        />
       </View>
     </View>
   );
