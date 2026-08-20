@@ -131,8 +131,7 @@ export default function RecentEvents({
    * Keep the COMPLETE event log in the hook.
    * Only the UI is limited to the latest 8.
    */
-  const displayEvents =
-    events.slice(0, 8);
+  const displayEvents = events;
 
   return (
     <View

@@ -137,6 +137,23 @@ export function useMatchTimer() {
   }, [clearTimer]);
 
   /*
+ * RESET
+ *
+ * Returns the timer to its initial
+ * 00:00 / idle state.
+ */
+const reset = useCallback(() => {
+  clearTimer();
+
+  startedAtRef.current = null;
+  accumulatedSecondsRef.current = 0;
+
+  setElapsedSeconds(0);
+
+  statusRef.current = 'idle';
+  setStatus('idle');
+}, [clearTimer]);
+  /*
    * TIMER LOOP
    */
   useEffect(() => {
@@ -175,6 +192,7 @@ export function useMatchTimer() {
     start,
     pause,
     stop,
+    reset
   };
 }
 

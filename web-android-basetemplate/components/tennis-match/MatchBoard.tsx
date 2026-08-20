@@ -117,38 +117,49 @@ export default function MatchBoard({
       {/* ====================================================
           SCOREBOARD
       ==================================================== */}
-
-    <PlayerScorer
-        player1Name={team1DisplayName}
-        player2Name={team2DisplayName}
-        player3Name={player3Name}
-        player4Name={player4Name}
-        player1Games={state.player1Games}
-        player2Games={state.player2Games}
-        player1Points={p1Point}
-        player2Points={p2Point}
-        completedSets={state.completedSets}
-        server={state.server}
-        matchType={matchType}
-        matchFormat={matchFormat}
-      />
-
-      {/* ====================================================
-          COURT
-      ==================================================== */}
-
-      <View
+<View
   style={[
-    styles.courtRow,
+    styles.upperMatchArea,
     !showSideEvents &&
-      styles.courtRowCompact,
+      styles.upperMatchAreaCompact,
   ]}
 >
-  <View
-    style={styles.courtContainer}
-  >
-    <TennisCourt />
+  {/* ====================================================
+      LEFT SIDE:
+      SCOREBOARD + COURT
+      ==================================================== */}
+
+  <View style={styles.matchMainColumn}>
+    {/* SCOREBOARD */}
+
+    <PlayerScorer
+      player1Name={team1DisplayName}
+      player2Name={team2DisplayName}
+      player3Name={player3Name}
+      player4Name={player4Name}
+      player1Games={state.player1Games}
+      player2Games={state.player2Games}
+      player1Points={p1Point}
+      player2Points={p2Point}
+      completedSets={state.completedSets}
+      server={state.server}
+      matchType={matchType}
+      matchFormat={matchFormat}
+    />
+
+    {/* COURT */}
+
+    <View style={styles.courtRow}>
+      <View style={styles.courtContainer}>
+        <TennisCourt />
+      </View>
+    </View>
   </View>
+
+  {/* ====================================================
+      RIGHT SIDE:
+      RECENT EVENTS
+      ==================================================== */}
 
   <RecentEvents
     events={recentEvents}
@@ -156,12 +167,8 @@ export default function MatchBoard({
     player2Name={player2Name}
     player3Name={player3Name}
     player4Name={player4Name}
-    team1DisplayName={
-      team1DisplayName
-    }
-    team2DisplayName={
-      team2DisplayName
-    }
+    team1DisplayName={team1DisplayName}
+    team2DisplayName={team2DisplayName}
     compact={!showSideEvents}
   />
 </View>

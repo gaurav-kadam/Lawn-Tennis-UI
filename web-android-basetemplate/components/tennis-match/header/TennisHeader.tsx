@@ -9,6 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/theme/themeContext';
+import TennisSettingsModal from './TennisSettingsModal';
 
 import {
   formatMatchTime,
@@ -33,6 +34,14 @@ type Props = {
   onStop: () => void;
 
   matchNo?: string;
+
+  isFullscreen: boolean;
+
+  onRestartMatch: () => void;
+
+  onResetMatch: () => void;
+
+  onToggleFullscreen: () => void;
 };
 export default function TennisHeader({
   onBack,
@@ -44,6 +53,10 @@ export default function TennisHeader({
   onPause,
   onStop,
   matchNo,
+  isFullscreen,
+  onRestartMatch,
+  onResetMatch,
+  onToggleFullscreen,
 }: Props) {
   const theme = useTheme();
 
@@ -71,6 +84,9 @@ export default function TennisHeader({
 const isLive =
   timerStatus === 'running' &&
   !matchCompleted;
+
+const [settingsVisible, setSettingsVisible] =
+  React.useState(false);
 
   return (
     <View
@@ -372,13 +388,19 @@ const isLive =
         >
           {courtName}
         </Text>
-
         <Pressable
-          style={[
+          onPress={() =>
+            setSettingsVisible(true)
+          }
+          style={({ pressed }) => [
             styles.iconButton,
             {
               borderColor:
                 theme.colors.border,
+            
+              backgroundColor: pressed
+                ? `${theme.colors.primary}10`
+                : 'transparent',
             },
           ]}
         >
@@ -390,6 +412,30 @@ const isLive =
             }
           />
         </Pressable>
+          
+        <TennisSettingsModal
+          visible={settingsVisible}
+          isFullscreen={isFullscreen}
+          
+          onClose={() =>
+            setSettingsVisible(false)
+          }
+        
+          onRestart={() => {
+            setSettingsVisible(false);
+            onRestartMatch();
+          }}
+        
+          onReset={() => {
+            setSettingsVisible(false);
+            onResetMatch();
+          }}
+        
+          onToggleFullscreen={() => {
+            onToggleFullscreen();
+            setSettingsVisible(false);
+          }}
+        />
       </View>
     </View>
   );

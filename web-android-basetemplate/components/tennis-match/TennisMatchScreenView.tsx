@@ -1,9 +1,8 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
-  Pressable,
-  Text,
+  Platform,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -11,43 +10,55 @@ import {
 import MatchBoard from '@/components/tennis-match/MatchBoard';
 import { useTennisMatch } from '@/components/tennis-match/hooks/useTennisMatch';
 import { useTennisMatchParams } from '@/components/tennis-match/hooks/useTennisMatchParams';
-
 import { getDisplayPoints } from '@/components/tennis-match/logic/tennisLogic';
 import { PlayerId } from '@/components/tennis-match/types/tennis.types';
-
 import { useFullscreenStore } from '@/stores/fullscreen.store';
 import { useTheme } from '@/theme/themeContext';
-
 import TennisHeader from '@/components/tennis-match/header/TennisHeader';
 import { useMatchTimer } from '@/components/tennis-match/hooks/useMatchTimer';
 
 export default function TennisMatchScreenView() {
+
   const theme = useTheme();
   const router = useRouter();
-const {
-  player1Name,
-  player2Name,
-  player3Name,
-  player4Name,
-  matchType,
-  matchFormat,
-  matchNo,
-  courtNo,
-  doublesServeOrder,
-  team1DisplayName,
-  team2DisplayName,
-} = useTennisMatchParams();
-  const { height: windowHeight } = useWindowDimensions();
 
   const {
-  status: timerStatus,
-  elapsedSeconds,
-  start: startTimer,
-  pause: pauseTimer,
-  stop: stopTimer,
-} = useMatchTimer();
+    player1Name,
+    player2Name,
+    player3Name,
+    player4Name,
+    matchType,
+    matchFormat,
+    matchNo,
+    courtNo,
+    doublesServeOrder,
+    team1DisplayName,
+    team2DisplayName,
+  } = useTennisMatchParams();
 
-  const { setFullscreen } = useFullscreenStore();
+  const {
+    height: windowHeight,
+  } = useWindowDimensions();
+
+  // ============================================================
+  // MATCH TIMER
+  // ============================================================
+
+  const {
+    status: timerStatus,
+    elapsedSeconds,
+
+    start: startTimer,
+    pause: pauseTimer,
+    stop: stopTimer,
+    reset: resetTimer,
+
+  } = useMatchTimer();
+
+
+  // ============================================================
+  // TENNIS MATCH STATE
+  // ============================================================
 
   const {
     state,
@@ -55,7 +66,9 @@ const {
     recordMatchAction,
     events,
     undo,
+    resetMatch,
     canUndo,
+
   } = useTennisMatch(
     team1DisplayName,
     team2DisplayName,
@@ -67,44 +80,227 @@ const {
     doublesServeOrder
   );
 
- useEffect(() => {
-  if (
-    state.matchWinner &&
-    timerStatus === 'running'
-  ) {
-    stopTimer();
-  }
-}, [
-  state.matchWinner,
-  timerStatus,
-  stopTimer,
-]);
-
   // ============================================================
   // ACTION PLAYER
-  //
-  // Used for Winner / Unforced Error / Volley.
   // ============================================================
 
-  const [selectedPlayer, setSelectedPlayer] =
-    useState<PlayerId>('PLAYER1');
+  const [
+    selectedPlayer,
+    setSelectedPlayer,
+  ] = useState<PlayerId>('PLAYER1');
 
   // ============================================================
-  // FULLSCREEN
+  // FULLSCREEN STORE
+  // ============================================================
+
+  const {
+    setFullscreen,
+  } = useFullscreenStore();
+
+  // ============================================================
+  // BROWSER FULLSCREEN STATE
+  // ============================================================
+
+  const [
+    isBrowserFullscreen,
+    setIsBrowserFullscreen,
+  ] = useState(false);
+
+  // ============================================================
+  // SYNC BROWSER FULLSCREEN
+  // ============================================================
+
+  const syncBrowserFullscreen =
+    useCallback(() => {
+      if (
+        Platform.OS !== 'web' ||
+        typeof document === 'undefined'
+      ) {
+        setIsBrowserFullscreen(false);
+        return;
+      }
+      setIsBrowserFullscreen(
+        Boolean(document.fullscreenElement)
+      );
+    }, []);
+
+  // ============================================================
+  // ENTER BROWSER FULLSCREEN
+  // ============================================================
+
+  const enterBrowserFullscreen =
+    useCallback(async () => {
+      if (
+        Platform.OS !== 'web' ||
+        typeof document === 'undefined'
+      ) {
+        return;
+      }
+      try {
+        if (
+          document.fullscreenEnabled &&
+          !document.fullscreenElement
+        ) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch {
+      } finally {
+        syncBrowserFullscreen();
+      }
+    }, [
+      syncBrowserFullscreen,
+    ]);
+
+  // ============================================================
+  // EXIT BROWSER FULLSCREEN
+  // ============================================================
+
+  const exitBrowserFullscreen =
+    useCallback(async () => {
+      if (
+        Platform.OS !== 'web' ||
+        typeof document === 'undefined'
+      ) {
+        return;
+      }
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        }
+      } catch {
+        // Fullscreen may already be exited.
+      } finally {
+
+        syncBrowserFullscreen();
+      }
+    }, [
+      syncBrowserFullscreen,
+    ]);
+
+  // ============================================================
+  // TOGGLE FULLSCREEN
+  // ============================================================
+
+  const toggleBrowserFullscreen =
+    useCallback(() => {
+      if (isBrowserFullscreen) {
+        void exitBrowserFullscreen();
+      } else {
+        void enterBrowserFullscreen();
+      }
+    }, [
+      enterBrowserFullscreen,
+      exitBrowserFullscreen,
+      isBrowserFullscreen,
+    ]);
+  // ============================================================
+  // RESTART MATCH
+  // ============================================================
+  const restartCurrentMatch =
+    useCallback(() => {
+      resetMatch();
+      resetTimer();
+      setSelectedPlayer('PLAYER1');
+    }, [
+      resetMatch,
+      resetTimer,
+    ]);
+  // ============================================================
+  // RESET MATCH
+  // ============================================================
+
+  const resetCurrentMatch =
+    useCallback(() => {
+      resetMatch();
+      resetTimer();
+      setSelectedPlayer('PLAYER1');
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace('/matches');
+      }
+    }, [
+      resetMatch,
+      resetTimer,
+      router,
+    ]);
+
+  // ============================================================
+  // BROWSER FULLSCREEN LISTENER
   // ============================================================
 
   useEffect(() => {
-    setFullscreen(true);
-
+    syncBrowserFullscreen();
+    if (
+      Platform.OS !== 'web' ||
+      typeof document === 'undefined'
+    ) {
+      return;
+    }
+    document.addEventListener(
+      'fullscreenchange',
+      syncBrowserFullscreen
+    );
     return () => {
-      setFullscreen(false);
+      document.removeEventListener(
+        'fullscreenchange',
+        syncBrowserFullscreen
+      );
+    };
+  }, [
+    syncBrowserFullscreen,
+  ]);
+
+  // ============================================================
+  // EXIT BROWSER FULLSCREEN WHEN SCREEN UNMOUNTS
+  // ============================================================
+
+  useEffect(() => {
+    return () => {
+      if (
+        Platform.OS === 'web' &&
+        typeof document !== 'undefined' &&
+        document.fullscreenElement
+      ) {
+        void document
+          .exitFullscreen()
+          .catch(() => undefined);
+      }
     };
   }, []);
 
   // ============================================================
-  // SCORE DISPLAY
+  // STOP TIMER WHEN MATCH IS COMPLETED
   // ============================================================
 
+  useEffect(() => {
+    if (
+      state.matchWinner &&
+      timerStatus === 'running'
+    ) {
+      stopTimer();
+    }
+  }, [
+    state.matchWinner,
+    timerStatus,
+    stopTimer,
+  ]);
+
+  // ============================================================
+  // FULLSCREEN STORE
+  // ============================================================
+  useEffect(() => {
+    setFullscreen(true);
+    return () => {
+      setFullscreen(false);
+    };
+  }, [
+    setFullscreen,
+  ]);
+
+  // ============================================================
+  // SCORE DISPLAY
+  // ============================================================
   const {
     player1Display,
     player2Display,
@@ -120,26 +316,31 @@ const {
   const p2Point = state.isTiebreak
     ? String(state.tiebreakPlayer2Points)
     : player2Display;
+  // ============================================================
+  // SCORING ENABLED
+  // ============================================================
 
   const scoringEnabled =
-  timerStatus === 'running' &&
-  !Boolean(state.matchWinner);
+    timerStatus === 'running' &&
+    !Boolean(state.matchWinner);
 
+  // ============================================================
+  // MATCH STATUS
+  // ============================================================
   const matchStatus = state.matchWinner
     ? 'Completed'
     : state.isTiebreak
       ? 'Tiebreak'
       : 'In Progress';
-
   // ============================================================
   // RENDER
   // ============================================================
-
   return (
     <View
       style={{
         height: windowHeight,
-        backgroundColor: theme.colors.background,
+        backgroundColor:
+          theme.colors.background,
         overflow: 'hidden',
         padding: 8,
       }}
@@ -148,80 +349,138 @@ const {
           HEADER
       ====================================================== */}
 
-     <TennisHeader
-          onBack={() => {
-            if (router.canGoBack()) {
-              router.back();
-            } else {
-              router.replace('/matches');
-            }
-          }}
-          matchCompleted={Boolean(state.matchWinner)}
-          courtName={`Court ${courtNo}`}
-          elapsedSeconds={elapsedSeconds}
-          timerStatus={timerStatus}
-          onStart={startTimer}
-          onPause={pauseTimer}
-          onStop={stopTimer}
-          matchNo={matchNo}
-        />
+      <TennisHeader
+        onBack={() => {
+          if (router.canGoBack()) {
+            router.back();
+          } else {
+            router.replace('/matches');
+          }
+        }}
+
+        matchCompleted={
+          Boolean(state.matchWinner)
+        }
+        courtName={`Court ${courtNo}`}
+        elapsedSeconds={
+          elapsedSeconds
+        }
+        timerStatus={
+          timerStatus
+        }
+        onStart={
+          startTimer
+        }
+        onPause={
+          pauseTimer
+        }
+        onStop={
+          stopTimer
+        }
+        matchNo={
+          matchNo
+        }
+        isFullscreen={
+          isBrowserFullscreen
+        }
+        onRestartMatch={
+          restartCurrentMatch
+        }
+        onResetMatch={
+          resetCurrentMatch
+        }
+        onToggleFullscreen={
+          toggleBrowserFullscreen
+        }
+      />
       {/* ======================================================
           MAIN MATCH AREA
       ====================================================== */}
 
-     <View
+      <View
         style={{
-        flex: 1,
-        minHeight: 0,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        borderTopWidth: 0,
-        borderBottomLeftRadius: theme.radius.md,
-        borderBottomRightRadius: theme.radius.md,
-        backgroundColor: theme.colors.surface,
-      }}
-    >
-  <MatchBoard
-    state={state}
-    matchType={matchType}
-    matchFormat={matchFormat}
+          flex: 1,
+          minHeight: 0,
+          borderWidth: 1,
+          borderColor:
+            theme.colors.border,
+          borderTopWidth: 0,
+          borderBottomLeftRadius:
+            theme.radius.md,
+          borderBottomRightRadius:
+            theme.radius.md,
+          backgroundColor:
+            theme.colors.surface,
+        }}
+      >
+        <MatchBoard
+          state={state}
+          matchType={matchType}
+          matchFormat={matchFormat}
+          player1Name={player1Name}
+          player2Name={player2Name}
+          player3Name={player3Name}
+          player4Name={player4Name}
+          team1DisplayName={
+            team1DisplayName
+          }
 
-    player1Name={player1Name}
-    player2Name={player2Name}
-    player3Name={player3Name}
-    player4Name={player4Name}
+          team2DisplayName={
+            team2DisplayName
+          }
 
-    team1DisplayName={team1DisplayName}
-    team2DisplayName={team2DisplayName}
+          p1Point={
+            p1Point
+          }
 
-    p1Point={p1Point}
-    p2Point={p2Point}
+          p2Point={
+            p2Point
+          }
 
-    matchStatus={matchStatus}
+          matchStatus={
+            matchStatus
+          }
 
-    selectedPlayer={selectedPlayer}
-    onPlayerChange={setSelectedPlayer}
+          selectedPlayer={
+            selectedPlayer
+          }
 
-    onAddPoint={(player) =>
-      addPoint(
-        player,
-        elapsedSeconds
-      )
-    }
+          onPlayerChange={
+            setSelectedPlayer
+          }
 
-    onMatchAction={(action, player) =>
-      recordMatchAction(
-        action,
-        player,
-        elapsedSeconds
-      )
-    }
-  onUndo={undo}
-  canUndo={canUndo}
-  scoringEnabled={scoringEnabled}
-  recentEvents={events}
-/>
-</View>
-</View>
+          onAddPoint={(player) =>
+            addPoint(
+              player,
+              elapsedSeconds
+            )
+          }
+
+          onMatchAction={(
+            action,
+            player
+          ) =>
+            recordMatchAction(
+              action,
+              player,
+              elapsedSeconds
+            )
+          }
+
+          onUndo={
+            undo
+          }
+          canUndo={
+            canUndo
+          }
+          scoringEnabled={
+            scoringEnabled
+          }
+          recentEvents={
+            events
+          }
+        />
+      </View>
+    </View>
   );
 }
